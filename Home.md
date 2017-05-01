@@ -27,3 +27,4 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
      *  Konsole
      *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
      *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
+
