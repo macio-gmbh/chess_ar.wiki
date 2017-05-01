@@ -27,4 +27,35 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
      *  Konsole
      *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
      *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
+(Bild)
+Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein MessageBroker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
+# Entwurf
+Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde Clion als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
+
+## Architektur
+Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
+
+(Bild)
+
+### Modul ChessAREYE
+Bei dem Modul ChessAREYE handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
+(Bild)
+### Modul ChessARController
+Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREYE entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
+### Modul Zugvorschlagsserver (Stockfish) 
+Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. Für die Entwicklung wurde der OpenSource Server Stockfish gewählt.
+### Modul GUI
+Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt den aktuellen Aufbau des Spielbrettes  und den aktuellen Zugvorschlag mit ein.  
+### Modul Log
+Bei dem Log handelt es sich um eine Textdatei, die mithilfe der  Boost Bibliothek  aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
+### Schnittstelle ChessAREYE mit ChessARController
+Die Kommunikation zwischen dem Modul ChessAREYE und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREYE publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der FEN Notation und einem zugehörigen Hashwert gespeichert. 
+Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
+### Schnittstelle ChessARController mit Stockfish
+Stockfish ist einer der Schachserver, die Zugvorschläge machen können und das CECP Protokoll verwendet. Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag an. 
+### Schnittstelle ChessARController mit GUI
+Der ChessARController überliefert den aktuellen Status des Spiels über eine CECP Nachricht an die Ausgabe.  Das Modul GUI liefert keine Antwort zurück.  
+### Schnittstelle ChessARController mit Log
+Das Logging erfolgt mit Hilfe der Boost Bibliothek innerhalb des ChessARControllers. Dabei handelt es sich um einen Stringstream in eine Textdatei. 
+
 
