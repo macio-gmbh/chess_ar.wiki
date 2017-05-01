@@ -2,12 +2,12 @@
 Im Zuge der Projektarbeit soll eine Software erstellt werden, die Kameraeingaben eines Schachspiels auf einem Raspberry Pi verarbeitet und dann dem Spielstand entsprechende Zugvorschläge ausgibt.
 ## Zur Verfügung gestellte Materialien
 Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes zur Verfügung.
-•	Raspberry Pi 3 – Model B
-•	Raspberry Pi Universal Power Supply 2.5A, 5.1V Mirco USB B 1,5m Kabel
-•	Pre Installed Raspbian
-•	Gehäuse für den Raspberry
-•	HDMI-Kabel
-•	LifeCam HD3000 von Microsoft 
+* Raspberry Pi 3 – Model B
+* Raspberry Pi Universal Power Supply 2.5A, 5.1V Mirco USB B 1,5m Kabel
+* Pre Installed Raspbian
+* Gehäuse für den Raspberry
+* HDMI-Kabel
+* LifeCam HD3000 von Microsoft 
 # Analyse
 
 ## Zur Verfügung gestellte Materialien
@@ -17,13 +17,13 @@ In der Analysephase haben wir uns dazu entschieden, dass das Projekt in C++ gesc
 ## Komponenten
 Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 * Computer Vision
-** Komponente für die Eingaben und Verarbeitung der Kameraeingaben
+* *  Komponente für die Eingaben und Verarbeitung der Kameraeingaben
 * Schachserver
-** Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
+**  Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
 * Zugvorschlagsserver
-** Externen Server der über Xboard Zugevorschläge zum momentanen Spielstand macht
+**  Externen Server der über Xboard Zugevorschläge zum momentanen Spielstand macht
 * Visualisierung
-** Veranschaulichung des Momentanen Spielstandes inklusive Zugvorschläge
-*** Konsole
-*** UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
-*** UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
+**  Veranschaulichung des Momentanen Spielstandes inklusive Zugvorschläge
+* * *  Konsole
+** *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
+** *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
