@@ -19,11 +19,11 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 * Computer Vision
   *  Komponente für die Eingaben und Verarbeitung der Kameraeingaben
 * Schachserver
- *  Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
+  *  Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
 * Zugvorschlagsserver
- *  Externen Server der über Xboard Zugevorschläge zum momentanen Spielstand macht
+  *  Externen Server der über Xboard Zugevorschläge zum momentanen Spielstand macht
 * Visualisierung
- *  Veranschaulichung des Momentanen Spielstandes inklusive Zugvorschläge
-   *  Konsole
-   *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
-   *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
+  *  Veranschaulichung des Momentanen Spielstandes inklusive Zugvorschläge
+     *  Konsole
+     *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
+     *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
