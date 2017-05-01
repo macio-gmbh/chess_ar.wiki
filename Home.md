@@ -17,7 +17,7 @@ In der Analysephase haben wir uns dazu entschieden, dass das Projekt in C++ gesc
 ## Komponenten
 Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 * Computer Vision
- *  Komponente für die Eingaben und Verarbeitung der Kameraeingaben
+*  *  Komponente für die Eingaben und Verarbeitung der Kameraeingaben
 * Schachserver
  *  Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
 * Zugvorschlagsserver
