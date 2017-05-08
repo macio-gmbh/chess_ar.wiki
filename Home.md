@@ -10,11 +10,15 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 * LifeCam HD3000 von Microsoft 
 
 # Terminplan
-| Tables        | Are           | Cool  |
-| ------------- |:-------------:| -----:|
-| col 3 is      | right-aligned | $1600 |
-| col 2 is      | centered      |   $12 |
-| zebra stripes | are neat      |    $1 |
+| Datum         | Thema         |
+| ------------- |:-------------:|
+| 13.03.2017    | Vorbesprechung |
+| 28.03.2017     | Kick-Off     |
+| 19.04.2017     | Analyse    |
+| 19.04.2017     | Entwurf |
+| 30.05.2017     | Implementierung / Test|
+| 21.06.2017     | Ergebnisse |
+| 28.06.2017     | Präsentation|
 
 # Analyse
 
