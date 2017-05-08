@@ -38,9 +38,7 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 ![](http://i.imgur.com/NUu7Beb.png)
 
 ## Übergreifende Bibliothek
-
 Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. Es hat folgendes Klassendiagram:
-
 ![](http://i.imgur.com/BuSyghv.png)
 
 ### Modul ChessAREye
@@ -55,7 +53,7 @@ Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt 
 ### Modul Log
 Bei dem Log handelt es sich um eine Textdatei, die mithilfe der  Boost Bibliothek  aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
 ### Schnittstelle ChessAREye mit ChessARController
-Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der FEN Notation und einem zugehörigen Hashwert gespeichert. 
+Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der [FEN Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet. 
 Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
 ### Schnittstelle ChessARController mit Stockfish
 Stockfish ist einer der Schachserver, die Zugvorschläge machen können und das CECP Protokoll verwendet. Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag an. 
