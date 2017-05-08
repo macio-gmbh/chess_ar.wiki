@@ -37,6 +37,12 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 
 (Bild)
 
+## Übergreifende Bibliothek
+
+Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. Es hat folgendes Klassendiagram:
+
+![](http://i.imgur.com/BuSyghv.png)
+
 ### Modul ChessAREye
 Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
 (Bild)
