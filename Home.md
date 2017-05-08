@@ -8,6 +8,10 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 * Gehäuse für den Raspberry
 * HDMI-Kabel
 * LifeCam HD3000 von Microsoft 
+
+#Terminplan
+
+
 # Analyse
 
 ## Zur Verfügung gestellte Materialien
