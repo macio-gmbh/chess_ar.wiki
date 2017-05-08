@@ -33,9 +33,9 @@ Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein Messa
 Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde Clion als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
 
 ## Architektur
-Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
+Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker (RabbitMQ) mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
 
-(Bild)
+![](http://i.imgur.com/TetbjF1.png)
 
 ## Übergreifende Bibliothek
 
