@@ -9,8 +9,12 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 * HDMI-Kabel
 * LifeCam HD3000 von Microsoft 
 
-#Terminplan
-
+# Terminplan
+| Tables        | Are           | Cool  |
+| ------------- |:-------------:| -----:|
+| col 3 is      | right-aligned | $1600 |
+| col 2 is      | centered      |   $12 |
+| zebra stripes | are neat      |    $1 |
 
 # Analyse
 
