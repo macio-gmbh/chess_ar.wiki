@@ -35,7 +35,7 @@ Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten 
 ## Architektur
 Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker (RabbitMQ) mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
 
-![](http://i.imgur.com/TetbjF1.png)
+![](http://i.imgur.com/NUu7Beb.png)
 
 ## Übergreifende Bibliothek
 
