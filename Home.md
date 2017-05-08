@@ -37,19 +37,19 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 
 (Bild)
 
-### Modul ChessAREYE
-Bei dem Modul ChessAREYE handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
+### Modul ChessAREye
+Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
 (Bild)
 ### Modul ChessARController
-Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREYE entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
+Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREye entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
 ### Modul Zugvorschlagsserver (Stockfish) 
 Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. Für die Entwicklung wurde der OpenSource Server Stockfish gewählt.
 ### Modul GUI
 Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt den aktuellen Aufbau des Spielbrettes  und den aktuellen Zugvorschlag mit ein.  
 ### Modul Log
 Bei dem Log handelt es sich um eine Textdatei, die mithilfe der  Boost Bibliothek  aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
-### Schnittstelle ChessAREYE mit ChessARController
-Die Kommunikation zwischen dem Modul ChessAREYE und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREYE publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der FEN Notation und einem zugehörigen Hashwert gespeichert. 
+### Schnittstelle ChessAREye mit ChessARController
+Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der FEN Notation und einem zugehörigen Hashwert gespeichert. 
 Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
 ### Schnittstelle ChessARController mit Stockfish
 Stockfish ist einer der Schachserver, die Zugvorschläge machen können und das CECP Protokoll verwendet. Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag an. 
