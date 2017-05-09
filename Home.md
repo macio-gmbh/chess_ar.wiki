@@ -39,7 +39,7 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
      *  Konsole
      *  UI Ebene, die den aktuellen Spielstand auf der XBoard Ui anzeigt, inklusive Zugvorschläge (optional)
      *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
-(Bild)
+
 Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein MessageBroker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
 # Entwurf
 Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde Clion als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
@@ -55,23 +55,30 @@ Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Sta
 
 ### Modul ChessAREye
 Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
-(Bild)
+
 ### Modul ChessARController
 Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREye entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
-### Modul Zugvorschlagsserver (Stockfish) 
-Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. Für die Entwicklung wurde der OpenSource Server Stockfish gewählt.
+
+### Modul Zugvorschlagsserver 
+Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. 
+
 ### Modul GUI
 Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt den aktuellen Aufbau des Spielbrettes  und den aktuellen Zugvorschlag mit ein.  
+
 ### Modul Log
-Bei dem Log handelt es sich um eine Textdatei, die mithilfe der  Boost Bibliothek  aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
+Bei dem Log handelt es sich um eine Textdatei,welche aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
+
 ### Schnittstelle ChessAREye mit ChessARController
 Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der [FEN Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet. 
 Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
-### Schnittstelle ChessARController mit Stockfish
-Stockfish ist einer der Schachserver, die Zugvorschläge machen können und das CECP Protokoll verwendet. Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag an. 
+
+### Schnittstelle ChessARController mit dem Zugvorschlagsserver 
+Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag vom Zugvorschlagsserver an. 
+
 ### Schnittstelle ChessARController mit GUI
 Der ChessARController überliefert den aktuellen Status des Spiels über eine CECP Nachricht an die Ausgabe.  Das Modul GUI liefert keine Antwort zurück.  
+
 ### Schnittstelle ChessARController mit Log
-Das Logging erfolgt mit Hilfe der Boost Bibliothek innerhalb des ChessARControllers. Dabei handelt es sich um einen Stringstream in eine Textdatei. 
+Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um einen Stringstream in eine Textdatei. 
 
 
