@@ -1,5 +1,6 @@
 # Einleitung
 Im Zuge der Projektarbeit soll eine Software erstellt werden, die Kameraeingaben eines Schachspiels auf einem Raspberry Pi verarbeitet und dann dem Spielstand entsprechende Zugvorschläge ausgibt.
+
 ## Zur Verfügung gestellte Materialien
 Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes zur Verfügung.
 * Raspberry Pi 3 – Model B
@@ -24,8 +25,10 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 
 ## Zur Verfügung gestellte Materialien
 Für die Projektarbeit wird von der Firma Macio die Hardware und ein Repository zur Verfügung gestellt. Zur Hardware gehören ein Raspberry Pi, eine Kamera für die Bilderkennung und pro Teammitglied ein Schachbrett. Das zur Verfügung gestellte Repository befindet sich auf Github und gehört der Firma Macio. 
+
 ## Entwicklungsanforderungen
 In der Analysephase haben wir uns dazu entschieden, dass das Projekt in C++ geschrieben werden soll. Für die Bilderkennung auf dem RaspberryPi soll  unter anderem die OpenSource Bibliothek OpenCV verwendet werden. Die Bilderkennung soll das Schachbrett aus einer zunächst fixen Position unter festen Lichtverhältnissen erkennen. Hierzu besteht bereits ein erster Prototyp mit einer Simulation am Computer. Für die Dokumentation soll Doxygen verwendet werden. Desweitern soll während der Projektarbeit mit cmake gearbeitet werden und ein entsprechendes Buildscript bereit gestellt werden. Desweiteren sollen alle Ausgaben des Programmes zunächst nur auf der Konsole dargestellt werden. Mögliche Zugvorschläge oder Weitere Visualisierungen sollen Xboard von Gnu verwenden. Insbesondere ist hierbei das Chess Engine Communication Protocol (CECP) interessant. Dieses Protokoll kann dafür verwendet werden Zugvorschläge von einem externen Server zu beziehen.
+
 ## Komponenten
 Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 * Computer Vision
@@ -41,17 +44,17 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
      *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
 
 Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein MessageBroker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
+
 # Entwurf
 Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde Clion als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
 
 ## Architektur
 Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker (RabbitMQ) mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
-
-![](http://i.imgur.com/NUu7Beb.png)
+![](http://i.imgur.com/BuSyghv.png)
 
 ## Übergreifende Bibliothek
 Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. Es hat folgendes Klassendiagram:
-![](http://i.imgur.com/BuSyghv.png)
+![](http://i.imgur.com/NUu7Beb.png)
 
 ### Modul ChessAREye
 Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder aus und erstellt eine zugehörige Darstellung in der FEN Notation.  Zu jeder Auswertung wird ein Hashwert aus den Positionen der Spielfiguren berechnet.  
