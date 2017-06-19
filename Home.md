@@ -134,7 +134,14 @@ Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige G
 
 
 ## Umsetzung des Moduls ChessArController
-In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird.
+In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
+* Channel von der Computervision-Komponente zum Controller
+** Name: EyeToController
+ 
+*  Channel vom Controller zur Gui-Komponente
+
+
+In der Umsetzung ist es wichtig, dass der Controller 
 ### Problemstellungen
 ### Offene Punkte
 ## Umsetzung des Moduls offene Bibliothek
