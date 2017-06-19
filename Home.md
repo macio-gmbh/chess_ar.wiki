@@ -136,9 +136,12 @@ Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige G
 ## Umsetzung des Moduls ChessArController
 In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
 * Channel von der Computervision-Komponente zum Controller
-** Name: EyeToController
- 
+  * Name: EyeToController
+  * Übermittelt einen fen String von der ComputerVision zum Controller. Dieser String muss nur eine korrekte Feldkonfirguration beinhalten. Die Restliche Logik. Erkennen von Rochaden, Schlagen im vorrüber Gehen wird vom Controller berechnet. 
 *  Channel vom Controller zur Gui-Komponente
+   * Name: ControllerToGui
+   * Übermittelt einen String, der sich aus der aktuellen Spielbrettkonfiguration und einem Zugforschlag zusammensetzt.
+     * `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012`
 
 
 In der Umsetzung ist es wichtig, dass der Controller 
