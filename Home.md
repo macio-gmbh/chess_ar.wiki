@@ -84,4 +84,20 @@ Der ChessARController überliefert den aktuellen Status des Spiels über eine CE
 ### Schnittstelle ChessARController mit Log
 Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um einen Stringstream in eine Textdatei. 
 
+##Implementierung der Module
+In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
+Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ Channel zwischen verschiedenen Komponenten wie folgt benannt.
+
+## Umsetzung des Moduls GUI
+Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Ensprechende Channel wird über einen provider, einen Port sowie einen Namen eindeutig identifiziert. 
+
+###Problemstellungen
+## Umsetzung des Moduls ChessArController
+###Problemstellungen
+###Offene Punkte
+##Umsetzung des Moduls offene Bibliothek
+##Umsetzung des Moduls Log
+
+
+##Zukunftsaussichten
 
