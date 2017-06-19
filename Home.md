@@ -19,7 +19,7 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 | 10.05.2017    | Entwurf |
 | 30.05.2017    | Implementierung / Test|
 | 21.06.2017    | Ergebnisse |
-| 28.06.2017    | Präsentation|
+| 19.07.2017    | Präsentation|
 
 # Analyse
 
