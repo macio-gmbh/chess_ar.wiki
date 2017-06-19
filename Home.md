@@ -130,10 +130,11 @@ In der dritten Zeile sieht man die Nachricht, die die GUI-Komponente erhält, ei
 Dannach folgt die leserlich Aubereitete Version des Spielbrettes und der Spieler, der als nächstes An der Reihe ist. Der Zugforschlag `a2a3` bedeutet, dass der Spieler mit der Farbe Weiß überlegen sollte seine Figur auf dem Feld A2 auf das Feld A3 zu setzen. 
 
 ### Ausblicke in die Zukunft
-Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten Die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Dabei wäre es empfehlens Wert sich auf das UCI-Protokoll festzulegen, da es sich bei diesem Protokoll um ein neueres handelt, welches von den meisten bestehenden Grafischenoberflächen verstanden wird und ebenso für den Meschen leicht zu lesen ist. Dazu müsste auch überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von Chess Engines zugreifen.
+Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten Die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Dabei wäre es empfehlenswert sich auf das UCI-Protokoll festzulegen, da es sich bei diesem Protokoll um ein neueres handelt, welches von den meisten bestehenden Grafischenoberflächen verstanden wird und ebenso für den Meschen leicht zu lesen ist. Dazu müsste auch überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von Chess Engines zugreifen.
 
 
 ## Umsetzung des Moduls ChessArController
+In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird.
 ### Problemstellungen
 ### Offene Punkte
 ## Umsetzung des Moduls offene Bibliothek
