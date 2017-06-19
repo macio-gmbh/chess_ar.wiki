@@ -143,9 +143,14 @@ In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den
    * Übermittelt einen String, der sich aus der aktuellen Spielbrettkonfiguration und einem Zugforschlag zusammensetzt.
      * `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012`
 
+Die Kommunikation zu der externen Schach Engine erfolgt über Inter Process Communication. Sie dient dazu einen Zugforschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.  In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
-In der Umsetzung ist es wichtig, dass der Controller 
+Der Ablauf im Kontroller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen Zobrist-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu zu genererieren.
+Ist dies geschehen wird das Ergebnis über den `ControllerToGui`-Channel an die Gui gesendet.
 ### Problemstellungen
+#### UCI und nicht CECP
+#### Die Kommunikation mit der Stockfish Engine
+
 ### Offene Punkte
 ## Umsetzung des Moduls offene Bibliothek
 ## Umsetzung des Moduls Log
