@@ -96,7 +96,7 @@ Zusammen mit dem Spielbrett werden auch der Spieler der gerade an der Reihe ist 
 
 Die Guikomponente erhält ihre Eingaben nur durch die Verbindung zum ChessArController. Somit ist die Ausgabe nur eine Digitalisierung des realen Schachbrettes. 
 
-`--------------- This is a test output---------------
+``--------------- This is a test output---------------
  ############  Current game status is:  ############
 
 rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012
@@ -119,7 +119,7 @@ rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (n
          1   | R | N | B | Q | K | B | N | R | 
 
 Current player to move is:  WHITE 
-Next recommened move is:  a2a3`
+Next recommened move is:  a2a3``
 Die Beispiel Ausgabe ist in diesem Fall wie folgt zu interpretieren:
 In der dritten Zeile sieht man die Nachricht, die die GUI-Komponente erhält, eine Spielbrettkonfiguration und eine UCI Ausgabe mit dem nächstmöglichen Zug. 
 Dannach folgt die leserlich Aubereitete Version des Spielbrettes und der Spieler, der als nächstes An der Reihe ist. Der Zugforschlag `a2a3` bedeutet, dass der Spieler mit der Farbe Weiß überlegen sollte seine Figur auf dem Feld A2 auf das Feld A3 zu setzen. 
