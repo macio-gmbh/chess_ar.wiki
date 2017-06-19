@@ -86,18 +86,44 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 
 ##Implementierung der Module
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
-Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ Channel zwischen verschiedenen Komponenten wie folgt benannt.
+Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 
 ## Umsetzung des Moduls GUI
 Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Ensprechende Channel wird über einen provider, einen Port sowie einen Namen eindeutig identifiziert. 
+`--------------- This is a test output---------------
+ ############  Current game status is:  ############
 
-###Problemstellungen
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012
+
+               A   B   C   D   E   F   G   H
+         8   | r | n | b | q | k | b | n | r | 
+             ---------------------------------
+         7   | p | p | p | p | p | p | p | p | 
+             ---------------------------------
+         6   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         5   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         4   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         3   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         2   | P | P | P | P | P | P | P | P | 
+             ---------------------------------
+         1   | R | N | B | Q | K | B | N | R | 
+
+Current player to move is:  WHITE 
+Next recommened move is:  a2a3`
+
+### Problemstellungen
+
+
 ## Umsetzung des Moduls ChessArController
-###Problemstellungen
-###Offene Punkte
-##Umsetzung des Moduls offene Bibliothek
-##Umsetzung des Moduls Log
+### Problemstellungen
+### Offene Punkte
+## Umsetzung des Moduls offene Bibliothek
+## Umsetzung des Moduls Log
 
 
-##Zukunftsaussichten
+## Zukunftsaussichten
 
