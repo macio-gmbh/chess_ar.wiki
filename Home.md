@@ -97,28 +97,30 @@ Zusammen mit dem Spielbrett werden auch der Spieler der gerade an der Reihe ist 
 Die Guikomponente erhält ihre Eingaben nur durch die Verbindung zum ChessArController. Somit ist die Ausgabe nur eine Digitalisierung des realen Schachbrettes. 
 
 `--------------- This is a test output---------------`
+
  `############  Current game status is:  ############`
 
 `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012`
 
-               `A   B   C   D   E   F   G   H`
-         `8   | r | n | b | q | k | b | n | r | `
-             `---------------------------------`
-         `7   | p | p | p | p | p | p | p | p | `
-             `---------------------------------`
-         `6   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | `
-             `---------------------------------`
-         `5   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | `
-             `---------------------------------`
-         `4   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | `
-             `---------------------------------`
-         `3   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | `
-             `---------------------------------`
-         `2   | P | P | P | P | P | P | P | P | `
-             `---------------------------------`
-         `1   | R | N | B | Q | K | B | N | R | `
+               A   B   C   D   E   F   G   H
+         8   | r | n | b | q | k | b | n | r |
+             ---------------------------------
+         7   | p | p | p | p | p | p | p | p | 
+             ---------------------------------
+         6   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+             ---------------------------------
+         5   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+             ---------------------------------
+         4   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         3   | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 
+             ---------------------------------
+         2   | P | P | P | P | P | P | P | P | 
+             ---------------------------------
+         1   | R | N | B | Q | K | B | N | R | 
 
 `Current player to move is:  WHITE `
+
 `Next recommened move is:  a2a3 `
 
 
