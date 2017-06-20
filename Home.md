@@ -53,8 +53,7 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 ![](http://i.imgur.com/BuSyghv.png)
 
 ## Übergreifende Bibliothek
-Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. Es hat folgendes Klassendiagram:
-![](http://i.imgur.com/NUu7Beb.png)
+Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. 
 
 ### Modul ChessAREye
 Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder mit Hilfe von OpenCV aus um das Schachbrett und die aktuelle Figuren-Konfiguration zu erkennen. Dazu werden Linien im Bild gesucht und deren Schnittpunkte berechnet, woraus Rechtecke erstellt werden. Ziel ist es, das ganze Schachbrett als Rechteck zu erkennen um dann mit Hilfe einer perfektivischen Transformation ggf. vorhandene Rotationen der Kamera zu korrigieren. Dadurch liegt das Bild vom Schachbrett in einer exakten Vogelperspektive vor, was das finden einzelner Schach-Felder sehr vereinfacht. Jedes Feld wird dann einzeln betrachtet und mit Hilfe eines Klassifikators (vermutlich mit einem Machine Learning Ansatz) Figuren und leere Felder erkannt. Mit allen erkannten Figuren ist damit auch die aktuelle Schach-Konfiguration bekannt. Evtl. vorhandene Fehler (Figuren gar nicht erkannt, Felder nicht erkannt) müssen interpoliert werden.
@@ -88,6 +87,9 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
 Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
+
+## Umsetzung  der übergreifenden Bibliothek (SharedLib)
+Die Statische Bibliothek wurde gemäß des Konzeptes umgesetzt. 
 
 ## Umsetzung des Moduls GUI
 Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Entsprechende Channel wird über einen Provider, einen Port sowie einen Namen eindeutig identifiziert. 
@@ -244,9 +246,8 @@ _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 * Es finden momentan keine näheren Checks des erkannten Schachbrett ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
 ### Offene Punkte
-## Umsetzung des Moduls offene Bibliothek
 ## Umsetzung des Moduls Log
-
+Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
 ## Zukunftsaussichten
 
