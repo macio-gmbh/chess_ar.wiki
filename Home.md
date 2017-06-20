@@ -194,16 +194,15 @@ _Auszug aus einem Trainings-Set für Bauern_
 
 
 Die aktuellen Trainings-Daten ergeben beim Durchlauf folgende Genauigkeit (Trainings Daten werden in der Hälfte aufgeteilt und in Trainings- und Testdaten verteilt):
-
-* king.yml: the accuracy is :99.095
-* queen.yml: the accuracy is :99.095
-* rook.yml: the accuracy is :80.0905
-* bishop.yml: the accuracy is :78.8839
-* knight.yml: the accuracy is :91.5535
-* pawn.yml: the accuracy is :77.8281
-* black.yml: the accuracy is :100
-
-
+```
+king.yml: the accuracy is :99.095
+queen.yml: the accuracy is :99.095
+rook.yml: the accuracy is :80.0905
+bishop.yml: the accuracy is :78.8839
+knight.yml: the accuracy is :91.5535
+pawn.yml: the accuracy is :77.8281
+black.yml: the accuracy is :100
+```
 ### Main
 Nachdem das Programm gestartet, die Config- und Trainingsdateien eingelesen wurden, wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
 
