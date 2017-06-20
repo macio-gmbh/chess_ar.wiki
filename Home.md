@@ -182,6 +182,22 @@ Vor der eigentlichen Umsetzung wurde zuerst in der 3D-Engine Unity3D und der auf
 _Protyp in Unity und geladenes reelles Schachbrett_
 
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1 .. N, -1 für keine Kamera) konfiguriert werden. Desweiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
+Vor dem Modul werden noch trainierte SVM (Support Vektor Maschinen) benötigt, damit Figuren usw. erkannt werden können. 
+
+Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Descriptoren. Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
+Die Funktionen für die Deskriptoren und zum erstellen einees Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können.
+
+Die aktuellen Trainings-Daten ergeben beim Durchlauf folgende Genauigkeit (Trainings Daten werden in der Hälfte aufgeteilt und in Trainings- und Testdaten verteilt):
+
+`king.yml: the accuracy is :99.095
+queen.yml: the accuracy is :99.095
+rook.yml: the accuracy is :80.0905
+bishop.yml: the accuracy is :78.8839
+knight.yml: the accuracy is :91.5535
+pawn.yml: the accuracy is :77.8281
+black.yml: the accuracy is :100
+
+
 Nun wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
 
 ### Bild einlesen und vor verarbeiten
@@ -196,11 +212,8 @@ Die Konturen der Vierecke werden Aprroxmiert (`approxPolyDP`, Konturen sind kein
 _Erkannte Linien des Schachbretts (selbes Bild wie oben beim Prototyp)_
 
 
-### Figuren Erkennung (Training)
+### Figuren Erkennung
 Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Suppor-Vektor-Maschinenen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration).  Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
-
-Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Descriptoren. Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
-Die Funktionen für die Deskriptoren und zum erstellen einees Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können.
 
 Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
 Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hinzugefügt, welches später in ein `ChessBoard`-Objekt gepackt.
