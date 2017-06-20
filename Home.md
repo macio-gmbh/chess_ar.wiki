@@ -90,8 +90,8 @@ Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klass
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
 ## Umsetzung des Moduls GUI
-Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Ensprechende Channel wird über einen provider, einen Port sowie einen Namen eindeutig identifiziert. 
-In der aktuellen Version findet die Ausgabe des Spielstatuses noch auf der Konsole statt. Die Ausgabe findet in einer PrettyPrinter Methode 'printBoard' statt. Bei der Erstellung dieser Funktion wurde vorallem darauf geachtet, dass die Schachbrett Konventionen eingehalten sind. Das Lesen des Schachbrettes soll durch die entsprechende Bennung der Spalten mit Buchstaben und der Zeilen mit Zahlen erleichtert werden. Außerdem wird es einem potentiellen Nutzer so leichter fallen einen Zugvorschlag zu interpretieren. 
+Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Entsprechende Channel wird über einen Provider, einen Port sowie einen Namen eindeutig identifiziert. 
+In der aktuellen Version findet die Ausgabe des Spielstatuses noch auf der Konsole statt. Die Ausgabe findet in einer PrettyPrinter Methode 'printBoard' statt. Bei der Erstellung dieser Funktion wurde vor allem darauf geachtet, dass die Schachbrett Konventionen eingehalten sind. Das Lesen des Schachbrettes soll durch die entsprechende Benennung der Spalten mit Buchstaben und der Zeilen mit Zahlen erleichtert werden. Außerdem wird es einem potentiellen Nutzer so leichter fallen einen Zugvorschlag zu interpretieren. 
 Durch die Art der Buchstaben innerhalb des Schachbrettes werden die Figuren des schwarzen Spielers (Kleinbuchstaben) von denen des weißen Spielers (Großbuchstaben) unterschieden. 
 Zusammen mit dem Spielbrett werden auch der Spieler der gerade an der Reihe ist und ein Zugvorschlag ausgegeben. 
 
@@ -134,7 +134,7 @@ Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige G
 
 
 ## Umsetzung des Moduls ChessArController
-In der momentanen Umsetzung ist der Controller vorallem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
+In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
 * Channel von der Computervision-Komponente zum Controller
   * Name: EyeToController
   * Übermittelt einen fen String von der ComputerVision zum Controller. Dieser String muss nur eine korrekte Feldkonfirguration beinhalten. Die Restliche Logik. Erkennen von Rochaden, Schlagen im vorrüber Gehen wird vom Controller berechnet. 
@@ -147,6 +147,19 @@ Die Kommunikation zu der externen Schach Engine erfolgt über Inter Process Comm
 
 Der Ablauf im Kontroller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
 Ist dies geschehen wird das Ergebnis über den `ControllerToGui`-Channel an die Gui gesendet.
+
+
+## Umsetzung des Moduls ChessAREye
+Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. 
+
+Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Suppor-Vektor-Maschinenen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration). Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
+
+Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
+
+Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Descriptoren. Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
+Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
+
+
 ### Problemstellungen
 #### UCI und nicht CECP
 Das UCI (Universial Chess Interface) ist genau wie CECP ein Protokoll, das von ChessEngines verwendet wird um mit graphischen Oberflächen zu interagieren. Der Vorteil an UCI ist, das es sich um eine neuere Entwicklung handelt, die weitverbreitet und auch für Menschen gut leserlich ist.
