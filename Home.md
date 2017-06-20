@@ -174,14 +174,27 @@ Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwie
 (Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
 [Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
 ## Umsetzung des Moduls ChessAREye
-Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. 
+Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1 .. N, -1 für keine Kamera) konfiguriert werden. Desweiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
+Nun wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
 
-Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Suppor-Vektor-Maschinenen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration). Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
+### Bild einlesen und vor verarbeiten
+Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Das Bild wird ein ein Grau-Bild umgewandelt, da die meisten Funktionen von OpenCV direkt ein Graubild benötigen. Zusätzlich wird das Bild entzerrt und mit Hilfe der Kamera-Matrix kalibriert.
 
-Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
+### Schachbrett und Felder Erkennung
+Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Dazu werden mit Hilfe der OpenCV-Funktion `Canny()` Kanten und `HoughLines' Linien in den Kanten detektiert. Zu Erkennung der Felder werden Konturen in den Linien gesucht, was nur Vierecken entsprechen kann.
+Die Konturen der Vierecke werden Aprroxmiert (`approxPolyDP`, Konturen sind keine Rechtecke). Falls das Approximierte Elemenmt 4 Punkte und gewissen Größen-Vorgaben (`maxPeri` und `minPeri`) entsprecht, wird es als Feld erkannt und gespeichert. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. 
+
+### Figuren Erkennung (Training)
+Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Suppor-Vektor-Maschinenen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration).  Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
 
 Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Descriptoren. Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
+Die Funktionen für die Deskriptoren und zum erstellen einees Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können.
+
 Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
+Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hinzugefügt, welches später in ein `ChessBoard`-Objekt gepackt.
+
+### Versenden und ggf. speichern der Daten
+Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
 
 
 
