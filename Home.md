@@ -212,9 +212,9 @@ _Erkannte Felder (Vierecke) und Figuren inkl. Farben ins Bild geschrieben_
 Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
 
 ### Probleme bei der Umsetzung 
-Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant. *
+Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant. 
 
-* Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren. 
+* Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren, weswegen schon recht früh dann alles neu in C++ reimplementiert werden musste.
 
 * Ursprünglich sollte das Modul sich an diesem [Paper](https://web.stanford.edu/class/ee368/Project_Spring_1415/Reports/Danner_Kafafy.pdf) orientieren. Leider wurde jedoch kein Code bereitgesellt, wodurch von der Implementierung abgewichen wurde. Es sollten aber zumindst die im Paper genannten Deskriptoren (FourierDescriptor) verwendet werden. Es gab jedoch nirgends eine vernünftig funktionierende Bibliothek dazu und eine eigene Implementierung ist leider auch schief gegangen, weswegen zur Zeit HOG-Deskriptoren anhand dieses [Tutorials](http://www.learnopencv.com/image-recognition-and-object-detection-part1/). Diese funktionieren jedoch nicht 100%, da der HOG-Deskriptor nicht Rotations- oder Skalierungs-Invarient ist.
 
