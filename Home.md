@@ -136,19 +136,41 @@ Auf Lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige G
 ## Umsetzung des Moduls ChessArController
 In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente chessEye und zum anderen die Ausgabe-Komponente chessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
 * Channel von der Computervision-Komponente zum Controller
-  * Name: EyeToController
+  * Name: `EyeToController`
   * Übermittelt einen fen String von der ComputerVision zum Controller. Dieser String muss nur eine korrekte Feldkonfirguration beinhalten. Die Restliche Logik. Erkennen von Rochaden, Schlagen im vorrüber Gehen wird vom Controller berechnet. 
 *  Channel vom Controller zur Gui-Komponente
-   * Name: ControllerToGui
+   * Name: `ControllerToGui`
    * Übermittelt einen String, der sich aus der aktuellen Spielbrettkonfiguration und einem Zugforschlag zusammensetzt.
      * `rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 bestmove a2a3 ponder (none)\012`
+### ChessEngineCommunicator
+Die Klasse ChessEnigeCommunicator kapselt die Kommunikation zu der ChessEngine, die als KI verwendet wird. 
+Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu einen Zugvorschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.
+ `   std::string cmd = "stockfish << EOF\n";`
+    `cmd += "setoption name Hash value 128\n";`
+    `cmd += "setoption name threads value 1\n";`
+    `cmd += "setoption name Contempt Factor value 50\n";`
+    `cmd += "position fen ";`
+    `cmd += fen;`
+    `cmd += "\n";`
+    `cmd += "go depth 4\n";`
+    `cmd += "EOF";`
 
-Die Kommunikation zu der externen Schach Engine erfolgt über Inter Process Communication. Sie dient dazu einen Zugforschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.  In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
+In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
-Der Ablauf im Kontroller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
+Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
 Ist dies geschehen wird das Ergebnis über den `ControllerToGui`-Channel an die Gui gesendet.
 
 
+### Problemstellungen
+#### UCI und nicht CECP
+Das UCI (Universial Chess Interface) ist genau wie CECP ein Protokoll, das von ChessEngines verwendet wird um mit graphischen Oberflächen zu interagieren. Der Vorteil an UCI ist, das es sich um eine neuere Entwicklung handelt, die weitverbreitet und auch für Menschen gut leserlich ist. Die in userem Fall benötigten Befehle lassen sich leicht zu einem kurzen Skript zusammenfassen.
+
+#### Die Kommunikation mit der Stockfish Engine
+Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwierig herraus. Das lag daran, dass die Stockfish Engine über keine stadartisierte Console verfügt. Dies führt zu mehreren Problemen, wenn man damit kommunizieren will. 
+Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
+`askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
+(Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
+[Stockfisch mehrere Befehle erzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
 ## Umsetzung des Moduls ChessAREye
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. 
 
@@ -160,10 +182,6 @@ Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. I
 Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
 
 
-### Problemstellungen
-#### UCI und nicht CECP
-Das UCI (Universial Chess Interface) ist genau wie CECP ein Protokoll, das von ChessEngines verwendet wird um mit graphischen Oberflächen zu interagieren. Der Vorteil an UCI ist, das es sich um eine neuere Entwicklung handelt, die weitverbreitet und auch für Menschen gut leserlich ist.
-#### Die Kommunikation mit der Stockfish Engine
 
 ### Offene Punkte
 ## Umsetzung des Moduls offene Bibliothek
