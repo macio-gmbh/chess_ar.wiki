@@ -192,6 +192,7 @@ Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird
 Die Konturen der Vierecke werden Aprroxmiert (`approxPolyDP`, Konturen sind keine Rechtecke). Falls das Approximierte Elemenmt 4 Punkte und gewissen Größen-Vorgaben (`maxPeri` und `minPeri`) entsprecht, wird es als Feld erkannt und gespeichert. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. 
 
 ![](http://i.imgur.com/jk7dYG8m.png)
+
 _Erkannte Linien des Schachbretts (selbes Bild wie oben beim Prototyp)_
 
 
