@@ -212,10 +212,13 @@ _Erkannte Felder (Vierecke) und Figuren inkl. Farben ins Bild geschrieben_
 Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
 
 ### Probleme bei der Umsetzung 
-Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant. Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren. 
+Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant. *
 
-Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibiriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren:
+* Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren. 
 
+
+
+* Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibiriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden.
 
 ![](http://i.imgur.com/fZmBOhO.png)
 
