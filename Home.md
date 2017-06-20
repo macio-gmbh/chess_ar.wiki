@@ -209,7 +209,10 @@ Nachdem das Programm gestartet, die Config- und Trainingsdateien eingelesen wurd
 ### Bild einlesen und vor verarbeiten
 Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Das Bild wird ein ein Grau-Bild umgewandelt, da die meisten Funktionen von OpenCV direkt ein Graubild benötigen. Zusätzlich wird das Bild entzerrt und mit Hilfe der Kamera-Matrix kalibriert.
 
-### Schachbrett und Felder Erkennung
+### Schachbrett Erkennung
+Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard` die Außenkanten des Schachbretts gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet.
+
+### Felder Erkennung
 Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Dazu werden mit Hilfe der OpenCV-Funktion `Canny()` Kanten und `HoughLines' Linien in den Kanten detektiert. Zu Erkennung der Felder werden Konturen in den Linien gesucht, was nur Vierecken entsprechen kann.
 Die Konturen der Vierecke werden Aprroxmiert (`approxPolyDP`, Konturen sind keine Rechtecke). Falls das Approximierte Elemenmt 4 Punkte und gewissen Größen-Vorgaben (`maxPeri` und `minPeri`) entsprecht, wird es als Feld erkannt und gespeichert. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. 
 
@@ -241,6 +244,8 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 
 * Die Erkennung des eigentlichen Schachbretts funktioniert über die Linien Erkennung leider nur relativ schlecht. Bei einem Standbild ist dieser Fehler nicht merkbar, bei einem Livebild bekommt man dadurch jedoch keine gute Permanente Erkennung hin (jedenfalls nicht, wenn die Kamera und alles andere 100% fest ist). Ein Versuch, nur die Außenecken des Schachsbretts zu erkennen, es Perspektivisch zu verzerren sodass das Schachbrett immer im gleichen Ausschnitt zu sehen ist, konnte leider nicht zufriedenstellend implementiert werden. Hier wäre sicherlich ein kleines trainiertes Neuronales Netz oder ein anderes Machine-Learning Verfahren angebracht, welches nur die Ecken des Schachbretts erkennt. Eine solche Verfahren konnte jedoch in der geringen Zeit nicht noch zusätzlich implementiert werden.
+
+* Die Erkennung der eigentlichen Felder ist momentan auch noch recht kompliziert gestaltet und könnte sicher etwas vereinfacht werden. Wenn man das Transformierte (Homographie) Schachbrett hat, gibt es sicherlich einfachere Methoden, Vierecke zu erkennen, ich konnte während der Arbeit aber keine wirklich funktionierende Alternative finden.
 
 * Es finden momentan keine näheren Checks des erkannten Schachbrett ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
