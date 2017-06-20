@@ -187,6 +187,10 @@ Vor dem Modul werden noch trainierte SVM (Support Vektor Maschinen) benötigt, d
 Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Deskriptoren . Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
 Die Funktionen für die Deskriptoren und zum erstellen eines Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können. Verwendet werden hierfür HOG (Histogram of Oriented Gradients)-Deskriptoren ([http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html](http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html)
 
+![](http://i.imgur.com/X5aKy16.png)
+_Auszug aus einem Trainings-Set für Bauern_
+
+
 Die aktuellen Trainings-Daten ergeben beim Durchlauf folgende Genauigkeit (Trainings Daten werden in der Hälfte aufgeteilt und in Trainings- und Testdaten verteilt):
 
 * king.yml: the accuracy is :99.095
@@ -235,7 +239,9 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 * Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibiriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. ![](http://i.imgur.com/fZmBOhO.png)
 _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 
-* Es finden momentan keine näheren Checks des erkennten Schacbretts ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
+* Die Erkennung des eigentlichen Schachbretts funktioniert über die Linien Erkennung leider nur relativ schlecht. Bei einem Standbild ist dieser Fehler nicht merkbar, bei einem Livebild bekommt man dadurch jedoch keine gute Permanente Erkennung hin (jedenfalls nicht, wenn die Kamera und alles andere 100% fest ist). Ein Versuch, nur die Außenecken des Schachsbretts zu erkennen, es Perspektivisch zu verzerren sodass das Schachbrett immer im gleichen Ausschnitt zu sehen ist, konnte leider nicht zufriedenstellend implementiert werden. Hier wäre sicherlich ein kleines trainiertes Neuronales Netz oder ein anderes Machine-Learning Verfahren angebracht, welches nur die Ecken des Schachbretts erkennt. Eine solche Verfahren konnte jedoch in der geringen Zeit nicht noch zusätzlich implementiert werden.
+
+* Es finden momentan keine näheren Checks des erkannten Schachbrett ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
 ### Offene Punkte
 ## Umsetzung des Moduls offene Bibliothek
