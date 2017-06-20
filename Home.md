@@ -173,7 +173,14 @@ Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwie
 `askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
 (Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
 [Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
+
+
 ## Umsetzung des Moduls ChessAREye
+Vor der eigentlichen Umsetzung wurde zuerst in der 3D-Engine Unity3D und der auf C# portierten OpenCV Bibliothek OpenCVSharp eine virtuelle 3D-Schachszene nachgebaut, um sich näher mit den Funktionen und ggf. Lösungen als Prototyp auseinander zu setzten. Die Erkennung wurde allerdings nur bis zur Felder-Erkennung entwickelt, da in OpenCVSharp viele Funktionen fehlen oder Fehlerhaft sind (SVMs z.B.) Im Anschluss wurde mit der Webcam ein reelles Bild aufgenommen und in Unity geladen, um die Parameter auf das echte Schachbrett abstimmen zu könnnen. 
+
+![](http://i.imgur.com/z036OXJ.png)
+![](http://i.imgur.com/POCJQcz.png)
+
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1 .. N, -1 für keine Kamera) konfiguriert werden. Desweiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
 Nun wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
 
@@ -195,6 +202,8 @@ Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hi
 
 ### Versenden und ggf. speichern der Daten
 Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum erstellen der Trainingsbilder genutzt und händisch die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
+
+### Probleme bei der Umsetzung 
 
 
 
