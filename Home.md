@@ -184,12 +184,11 @@ _Protyp in Unity und geladenes reelles Schachbrett_
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1 .. N, -1 für keine Kamera) konfiguriert werden. Desweiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
 Vor dem Modul werden noch trainierte SVM (Support Vektor Maschinen) benötigt, damit Figuren usw. erkannt werden können. 
 
-Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Descriptoren. Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
-Die Funktionen für die Deskriptoren und zum erstellen einees Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können.
+Zum Trainieren wurde eine extra Anwendungen in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum trainieren müssen vorher Features aus den Bilder extrahiert werden, sogenannte Deskriptoren . Diese Deskriptoren werden dann zum trainieren der SVM genutzt. 
+Die Funktionen für die Deskriptoren und zum erstellen eines Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowhl das Eye-Modul, also auch die Trainings-Anwendung die selben Funktionen ohne Copy und Paste verwenden können. Verwendet werden hierfür HOG (Histogram of Oriented Gradients)-Deskriptoren ([http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html](http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html)
 
 Die aktuellen Trainings-Daten ergeben beim Durchlauf folgende Genauigkeit (Trainings Daten werden in der Hälfte aufgeteilt und in Trainings- und Testdaten verteilt):
 
-`
 * king.yml: the accuracy is :99.095
 * queen.yml: the accuracy is :99.095
 * rook.yml: the accuracy is :80.0905
@@ -197,9 +196,10 @@ Die aktuellen Trainings-Daten ergeben beim Durchlauf folgende Genauigkeit (Train
 * knight.yml: the accuracy is :91.5535
 * pawn.yml: the accuracy is :77.8281
 * black.yml: the accuracy is :100
-`
 
-Nun wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
+
+### Main
+Nachdem das Programm gestartet, die Config- und Trainingsdateien eingelesen wurden, wird die Hauptschleife des Programms gestartet, welche folgenden Funktionen übernimmt:
 
 ### Bild einlesen und vor verarbeiten
 Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Das Bild wird ein ein Grau-Bild umgewandelt, da die meisten Funktionen von OpenCV direkt ein Graubild benötigen. Zusätzlich wird das Bild entzerrt und mit Hilfe der Kamera-Matrix kalibriert.
