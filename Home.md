@@ -154,7 +154,8 @@ Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu eine
     cmd += fen;
     cmd += "\n";
     cmd += "go depth 4\n";
-    cmd += "EOF";`
+    cmd += "EOF";
+`
 
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
