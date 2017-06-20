@@ -145,15 +145,16 @@ In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die de
 ### ChessEngineCommunicator
 Die Klasse ChessEnigeCommunicator kapselt die Kommunikation zu der ChessEngine, die als KI verwendet wird. 
 Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu einen Zugvorschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.
- `   std::string cmd = "stockfish << EOF\n";`
-    `cmd += "setoption name Hash value 128\n";`
-    `cmd += "setoption name threads value 1\n";`
-    `cmd += "setoption name Contempt Factor value 50\n";`
-    `cmd += "position fen ";`
-    `cmd += fen;`
-    `cmd += "\n";`
-    `cmd += "go depth 4\n";`
-    `cmd += "EOF";`
+
+ `  std::string cmd = "stockfish << EOF\n";
+    cmd += "setoption name Hash value 128\n";
+    cmd += "setoption name threads value 1\n";
+    cmd += "setoption name Contempt Factor value 50\n";
+    cmd += "position fen ";
+    cmd += fen;
+    cmd += "\n";
+    cmd += "go depth 4\n";
+    cmd += "EOF";`
 
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
@@ -170,7 +171,7 @@ Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwie
 Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
 `askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
 (Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
-[Stockfisch mehrere Befehle erzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
+[Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
 ## Umsetzung des Moduls ChessAREye
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. 
 
