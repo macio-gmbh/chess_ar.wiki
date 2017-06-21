@@ -85,6 +85,9 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 
 # Implementierung der Module
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
+
+Als Entwicklungs-IDE wurde CLion von der Firma Jetbrains und CMAKE zum Erstellen des Programmes genutzt. Als Compiler auf Windows wurde MinGw-64 genutzt.
+
 Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
@@ -286,6 +289,14 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
+
+## Fazit
+Im Laufe des Projektes wurde in lauffähiger Prototyp mit C++ und CMAKE entwickelt, welcher auf verschiedenen Plattformen (Linux, Windows) eingesetzt werden kann und als Basis für weitere Entwicklungen dienen kann. Eingesetzt wurden unter anderem die Frameworks / Librarys OpenCV, BOOST, RabbitMQ und Stockfish.
+
+Wg. in der Implementierung auftauchenden Problemen (siehe Abschnitt Implementierung) konnte leider jedoch nicht alles wie geplant umgesetzt werden. Einige Entwicklungen liefen leider in Sackgassen, wodurch sie komplett verworfen oder vorerst deaktiviert werden mussten. Diese Probleme konnten leider bei der Konzeption noch nicht vorhergesehen werden. 
+
+Auch die Entwicklung für viele Plattformen hat etwas mehr Zeit benötigt, unter Windows sind 
+
 
 
 
