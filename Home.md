@@ -273,6 +273,8 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 
 * Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren, weswegen schon recht früh dann alles neu in C++ reimplementiert werden musste.
 
+* Die bereitgestellte Kamera `LifeCam HD3000` von Microsoft hatte leider keine Möglichkeit, sie an einem Stativ zu befestigen und lieferte auch bei HD-Auflösung nur sehr verwaschene Bilder, weswegen auf die bereits vorhandene Webcam Logitech C920 umgestiegen.
+
 * Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibiriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. ![](http://i.imgur.com/fZmBOhO.png)
 _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 
