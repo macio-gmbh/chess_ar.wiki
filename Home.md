@@ -85,6 +85,9 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 
 # Implementierung der Module
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
+
+Als Entwicklungs-IDE wurde CLion von der Firma Jetbrains und CMAKE zum Erstellen des Programmes genutzt. Als Compiler auf Windows wurde MinGw-64 genutzt.
+
 Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
