@@ -148,33 +148,54 @@ In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die de
 Die Klasse ChessEnigeCommunicator kapselt die Kommunikation zu der ChessEngine, die als KI verwendet wird. 
 Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu einen Zugvorschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.
 
- `  std::string cmd = "stockfish << EOF\n";
-    cmd += "setoption name Hash value 128\n";
-    cmd += "setoption name threads value 1\n";
-    cmd += "setoption name Contempt Factor value 50\n";
-    cmd += "position fen ";
-    cmd += fen;
-    cmd += "\n";
-    cmd += "go depth 4\n";
-    cmd += "EOF";
+` `  std::string cmd = "stockfish << EOF\n";
+`
+    `cmd += "setoption name Hash value 128\n";`
+
+    `cmd += "setoption name threads value 1\n";`
+
+    `cmd += "setoption name Contempt Factor value 50\n";`
+
+    `cmd += "position fen ";`
+
+    `cmd += fen;`
+
+    `cmd += "\n";`
+
+    `cmd += "go depth 4\n";`
+
+    `cmd += "EOF";`
 `
 
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
-Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
+Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. 
+Dann muss der aktuelle Spieler bestimmt werden. Das wird so umgesetzt, dass bei Erkennen der Startkonfiguration Weiß als aktueller Spieler gesetzt wird. Bei jeder neu erkannten Spielbrett Konfiguration wird der Spieler angepasst und bei jedem zweiten Mal der Halbzug um eins erhöht. 
+Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Diese Werte und Rechte werden dann auch dem Spielbrett-Objekt entsprechend gesetzt, damit ein korrekter FEN-String aus dem Brett erzeugt werden kann.
+Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
 Ist dies geschehen wird das Ergebnis über den `ControllerToGui`-Channel an die Gui gesendet.
 
+### Offene Punkte und Ausblick
+Folgende Punkte konnten durch den durch die unten erläuterten Probleme entstandenen Zeitmangel nicht mehr Umgesetzt werden. Sämmtliche dieser Punkte gehören in die main-Methode des Controllers und würden dazu dienen die Bilderkennung zu überprüfen.
 
-### Problemstellungen
-#### UCI und nicht CECP
-Das UCI (Universial Chess Interface) ist genau wie CECP ein Protokoll, das von ChessEngines verwendet wird um mit graphischen Oberflächen zu interagieren. Der Vorteil an UCI ist, das es sich um eine neuere Entwicklung handelt, die weitverbreitet und auch für Menschen gut leserlich ist. Die in userem Fall benötigten Befehle lassen sich leicht zu einem kurzen Skript zusammenfassen.
+* Eine Überprüfung ob es sich um ein richtig konfiguriertes Spielbrett handelt. Dazu müssten mehrere Dinge mit der alten Konfiguration überprüft werden.
+ * Es dürfen sich maximal so viele Spielfiguren im Feld befinden wie in der letzten Konfiguration. Dabei ist auch darauf zu achten, dass der Typ der Spielfiguren berücksichtig ist. Außerdem darf es maximal eine Figur weniger geben, da maximal eine Figur in einem Zug geschlagen werden kann.
 
-#### Die Kommunikation mit der Stockfish Engine
-Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwierig herraus. Das lag daran, dass die Stockfish Engine über keine stadartisierte Console verfügt. Dies führt zu mehreren Problemen, wenn man damit kommunizieren will. 
-Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
-`askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
-(Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
-[Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
+* Es muss im Controller überprüft werden, ob Sonderregeln beim Schach zum tragen kommen. 
+  * Darunter fallen auch die Rochaden. Diese dürfen nur dann ausgeführt werden, wenn weder der König noch der entsprechende Turm bewegt worden sind. Das könnte damit umgesetzt werden, dass die Figuren in jedem Zug überprüft werden und abgespeichert wird, wenn ein oder Beide Rochade Rechte verwirkt sind.
+  * Außerdem gibt es das "Schlagen im Vorrübergehen". Diese Regel kommt zum Tragen, wenn ein Spieler einen Bauern zwei Felder nach vorne verschiebt. Nur im nächsten Zug hat der Gegner das Recht mit seinem Bauern den anderen zu schlagen. Erkennen könnte man das, indem man alle Positionen der Bauern des zuletzt dran gewesenen Spielers mit einander vergleicht. Hat sich ein Bauer mehr als 2 Felder begwegt, steht dem aktuellen Spieler dieser Zug zu.
+ 
+
+### Probleme in der Umsetzung
+
+* Das UCI (Universial Chess Interface) ist genau wie CECP ein Protokoll, das von ChessEngines verwendet wird um mit graphischen Oberflächen zu interagieren. Der Vorteil an UCI ist, das es sich um eine neuere Entwicklung handelt, die weitverbreitet und auch für Menschen gut leserlich ist. Die in userem Fall benötigten Befehle lassen sich leicht zu einem kurzen Skript zusammenfassen.
+
+
+* Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwierig herraus. Das lag daran, dass die Stockfish Engine über keine stadartisierte Console verfügt. Dies führt zu mehreren Problemen, wenn man damit kommunizieren will. 
+* Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
+* `askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
+* (Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
+* [Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
 
 
 ## Umsetzung des Moduls ChessAREye
@@ -210,7 +231,7 @@ Nachdem das Programm gestartet, die Config- und Trainingsdateien eingelesen wurd
 Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Das Bild wird ein ein Grau-Bild umgewandelt, da die meisten Funktionen von OpenCV direkt ein Graubild benötigen. Zusätzlich wird das Bild entzerrt und mit Hilfe der Kamera-Matrix kalibriert.
 
 ### Schachbrett Erkennung
-Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard` die Außenkanten des Schachbretts gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet. Diese Funktion wurde jedoch auskommentiert, da sie nur im Standbild sauber funkioniert hat und das Bild ansonsten zu stark verzerrt hat. Die Funktion GetChessboardCorners von OpenCv kann hier leider nicht verwendet werden, da sie nur bei leeren und sehr gerade aufgenommenen Schacbrettern funktioniert.
+Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard` die Außenkanten des Schachbretts gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet. Diese Funktion wurde jedoch auskommentiert, da sie nur im Standbild sauber funkioniert hat und das Bild ansonsten zu stark verzerrt hat. Die Funktion GetChessboardCorners von OpenCv kann hier leider nicht verwendet werden, da sie nur bei leeren und sehr gerade aufgenommenen Schachbrettern funktioniert.
 
 ### Felder Erkennung
 Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Dazu werden mit Hilfe der OpenCV-Funktion `Canny()` Kanten und `HoughLines' Linien in den Kanten detektiert. Zu Erkennung der Felder werden Konturen in den Linien gesucht, was nur Vierecken entsprechen kann.
@@ -250,7 +271,7 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 
 * Es finden momentan keine näheren Checks des erkannten Schachbrett ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
-### Offene Punkte
+
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
