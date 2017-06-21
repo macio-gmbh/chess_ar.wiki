@@ -89,7 +89,19 @@ Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klass
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
 ## Umsetzung  der übergreifenden Bibliothek (SharedLib)
-Die Statische Bibliothek wurde gemäß des Konzeptes umgesetzt. 
+Die Statische Bibliothek wurde gemäß des Konzeptes umgesetzt. Sie enhält neben Schach spezifischen Klassen auch Klassen die die Vorarbeit für die RabbitMQ-Kommunikation zwischen den einzelnen Modulen kapselt. 
+
+### Schach spezifische Klassen
+#### Chessboard
+Ist die Klasse, mit der sich ein Schachbrett darstellen lässt. Sie verfügt über mehrere Konstruktoren, damit das Spielbrett auf unterschiedliche Arten initialisiert werden kann.
+* Ein Default Konstruktor, der es ermöglicht alle Werte und vorallem das FeldArray nach Bedarf zu setzen.
+* Ein Konstruktor, der einen FEN String als Parameter benötigt und diesen Ensprechend in eine fertige Konfiguration umwandelt.
+* Ein Konstruktor, mit dem man alle Werte Manuell setzen kann.
+
+Ansonsten verfügt diese Klasse über eine `toString`-Methode, mit der sich ein passender FEN-String zu dem Brett generieren lässt.
+
+#### Die Zobrist- Klasse
+[Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) erlaubt es eine Schachbrett Konfiguration in einer 64-Bit Zahl darzustellen. Dabei werden vordefinierte Hash Werte für jede Figur auf jeder Position verwendet. Diese Hashwerte werden [Zobrist Schlüssel Werte](  https://github.com/albertoruibal/carballo/blob/master/core/src/main/java/com/alonsoruibal/chess/hash/ZobristKey.java) genannt. Der Zobrist HAsh wird aus diesen Schlüsselwerten mit XOR-Operationen  aus einem FEN-String erzeugt. 
 
 ## Umsetzung des Moduls GUI
 Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessArController verbunden ist. Der Entsprechende Channel wird über einen Provider, einen Port sowie einen Namen eindeutig identifiziert. 
@@ -148,8 +160,8 @@ In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die de
 Die Klasse ChessEnigeCommunicator kapselt die Kommunikation zu der ChessEngine, die als KI verwendet wird. 
 Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu einen Zugvorschlag  für die aktuelle Spielsituation zu bekommen. Dabei wird in der aktuellen Version der Software die Stockfish Engine als Kindprozess des Controllers gestartet und bekommt dabei kurzes Skript aus UCI- Befehlen mit.
 
-` `  std::string cmd = "stockfish << EOF\n";
-`
+    `std::string cmd = "stockfish << EOF\n";`
+
     `cmd += "setoption name Hash value 128\n";`
 
     `cmd += "setoption name threads value 1\n";`
@@ -165,7 +177,7 @@ Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu eine
     `cmd += "go depth 4\n";`
 
     `cmd += "EOF";`
-`
+
 
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
@@ -192,10 +204,10 @@ Folgende Punkte konnten durch den durch die unten erläuterten Probleme entstand
 
 
 * Die Kommunikation zur Strockfish Engine stellte sich in der Umsetzung als schwierig herraus. Das lag daran, dass die Stockfish Engine über keine stadartisierte Console verfügt. Dies führt zu mehreren Problemen, wenn man damit kommunizieren will. 
-* Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
-* `askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
-* (Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
-* [Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
+ Öffnet man die Engine in einem Kindprozess des Controllers blockiert die Stockfish Engine die std::in und std::out Befehle, da sie auf eine Eingaben wartet. Gleichzeitig nimmt die Stockfish Engine beim Start nicht mehr als einen UCI Befehl an. Diese in einer Befehlspipline anzugeben ist nicht möglich, da alle weiteren Befehle nach dem erste UCI Befehl ignoriert werden. Die Lösung des Problems bestand darin die Befehle in einem String zu konkatenieren, der eine Datei simuliert (siehe Code-Beispiel). Dies Hat zur Folge, dass Die Stockfish Engine bei jedem Aufruf der 
+`askStockfishForBestMove`-Methode des EngineCommunicator neu gestartet und terminiert wird.
+(Quellen: [Stockfish Pipe](https://stackoverflow.com/questions/32301415/interfacing-with-stockfish-shell-using-c),
+ [Stockfisch mehrere Befehle aufzwingen](http://support.stockfishchess.org/discussions/questions/615-how-to-run-multiple-commands-to-stockfish-from-command-line-linux) )
 
 
 ## Umsetzung des Moduls ChessAREye
@@ -275,5 +287,5 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
-## Zukunftsaussichten
+
 
