@@ -285,6 +285,8 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 
 * Es finden momentan keine näheren Checks des erkannten Schachbrett ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versand. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
+* Der Raspberry Pi 3 hat leider trot Kühlkörper Hitzeprobleme. Beim normalen Betrieb scheint es zu funktionieren, sobald man aber mit make -j2 Code bauen möchte, kann es sein (vorallem wenn es über 30°C Außentemperatur hat) das er abstürtzt. Man sollte wohl besser noch einen Lüfter nachrüsten. Dieses Hitzeproblem scheinen aber alle Raspberry Pi 3er zu haben.
+
 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
