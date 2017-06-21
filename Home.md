@@ -85,9 +85,6 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 
 # Implementierung der Module
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
-
-Als Entwicklungs-IDE wurde CLion von der Firma Jetbrains und CMAKE zum Erstellen des Programmes genutzt. Als Compiler auf Windows wurde MinGw-64 genutzt.
-
 Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
@@ -276,8 +273,6 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 
 * Es konnte zuerst leider nicht alles im Prototyp umgesetzt werden da (wie bereits oben erwähnte) viele tiefere Funktionen nicht richtig in OpenCVSharp funktionieren, weswegen schon recht früh dann alles neu in C++ reimplementiert werden musste.
 
-* Die bereitgestellte Kamera * LifeCam HD3000 von Microsoft hatte leider keine Möglichkeit, sie an einem Stativ zu befestigen und lieferte auch bei HD-Auflösung nur sehr verwaschene Bilder, weswegen auf die bereits vorhandene Webcam Logitech C920 umgestiegen.
-
 * Ursprünglich sollte das Modul sich an diesem [Paper](https://web.stanford.edu/class/ee368/Project_Spring_1415/Reports/Danner_Kafafy.pdf) orientieren. Leider wurde jedoch kein Code bereitgesellt, wodurch von der Implementierung abgewichen wurde. Es sollten aber zumindst die im Paper genannten Deskriptoren (FourierDescriptor) verwendet werden. Es gab jedoch nirgends eine vernünftig funktionierende Bibliothek dazu und eine eigene Implementierung ist leider auch schief gegangen, weswegen zur Zeit HOG-Deskriptoren anhand dieses [Tutorials](http://www.learnopencv.com/image-recognition-and-object-detection-part1/). Diese funktionieren jedoch nicht 100%, da der HOG-Deskriptor nicht Rotations- oder Skalierungs-Invarient ist. Desweiteren werden wahrscheinlich wesentlich mehr Trainings Dateien benötigt, wozu man händisch viele verschiedene Positionen auf dem Brett nachstellen, aufnehmen und die Figuren händisch den Klassen zuweisen, was  zusätzliche Zeit und arbeit kostet.
 
 * Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibiriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. ![](http://i.imgur.com/fZmBOhO.png)
@@ -294,12 +289,8 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
-Im Laufe des Projektes wurde in lauffähiger Prototyp mit C++ und CMAKE entwickelt, welcher auf verschiedenen Plattformen (Linux, Windows) eingesetzt werden kann und als Basis für weitere Entwicklungen dienen kann. Eingesetzt wurden unter anderem die Frameworks / Librarys OpenCV, BOOST, RabbitMQ und Stockfish.
-
-Wg. in der Implementierung auftauchenden Problemen (siehe Abschnitt Implementierung) konnte leider jedoch nicht alles wie geplant umgesetzt werden. Einige Entwicklungen liefen leider in Sackgassen, wodurch sie komplett verworfen oder vorerst deaktiviert werden mussten. Diese Probleme konnten leider bei der Konzeption noch nicht vorhergesehen werden. 
-
-Auch die Entwicklung für viele Plattformen hat etwas mehr Zeit benötigt, unter Windows sind unter anderem keine Bibliotheken vorcompiliert für MinGw-64 verfügbar, weswegen alles neu erstellt werden musste.
-Bei OpenCV hat dies unter anderem ca. 30 Min allein gedauert. 
-
+## Fazit
+In Summe lief das Projekt sehr gut. Auch wenn am Ende noch einige Punkte in der Implementierung nicht umgesetzt werden konnten. Das ist allerdings vorallem der Tatsache geschuldet, dass das Projekt ursprünglich auf vier Teilnehmer ausgelegt war und nicht auf zwei. Die im Verlauf des Projektes aufgetretenen Komplikationen konnten in den Meisten Fällen gut gelöst werden. Interessant war, dass vorallem an Stellen Kommplikationen auftraten, mit denen wir nicht gerechnet hatten. Darauß ist zu schließen, dass man grundsätzlich mehr zeit für eine Aufgabe einplanen sollte als man zunächst vermutet.
+Insbesondere positiv ist, dass die Architektur aus der Planungsphase genau umgesetzt werden konnte. 
 
 
