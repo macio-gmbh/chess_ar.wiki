@@ -289,7 +289,7 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
-## Fazit
+# Fazit
 In Summe lief das Projekt sehr gut. Auch wenn am Ende noch einige Punkte in der Implementierung nicht umgesetzt werden konnten. Das ist allerdings vorallem der Tatsache geschuldet, dass das Projekt ursprünglich auf vier Teilnehmer ausgelegt war und nicht auf zwei. Die im Verlauf des Projektes aufgetretenen Komplikationen konnten in den Meisten Fällen gut gelöst werden. Interessant war, dass vorallem an Stellen Kommplikationen auftraten, mit denen wir nicht gerechnet hatten. Darauß ist zu schließen, dass man grundsätzlich mehr zeit für eine Aufgabe einplanen sollte als man zunächst vermutet.
 Insbesondere positiv ist, dass die Architektur aus der Planungsphase genau umgesetzt werden konnte. 
 
