@@ -294,5 +294,12 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
+Im Laufe des Projektes wurde in lauffähiger Prototyp mit C++ und CMAKE entwickelt, welcher auf verschiedenen Plattformen (Linux, Windows) eingesetzt werden kann und als Basis für weitere Entwicklungen dienen kann. Eingesetzt wurden unter anderem die Frameworks / Librarys OpenCV, BOOST, RabbitMQ und Stockfish.
+
+Wg. in der Implementierung auftauchenden Problemen (siehe Abschnitt Implementierung) konnte leider jedoch nicht alles wie geplant umgesetzt werden. Einige Entwicklungen liefen leider in Sackgassen, wodurch sie komplett verworfen oder vorerst deaktiviert werden mussten. Diese Probleme konnten leider bei der Konzeption noch nicht vorhergesehen werden. 
+
+Auch die Entwicklung für viele Plattformen hat etwas mehr Zeit benötigt, unter Windows sind unter anderem keine Bibliotheken vorcompiliert für MinGw-64 verfügbar, weswegen alles neu erstellt werden musste.
+Bei OpenCV hat dies unter anderem ca. 30 Min allein gedauert. 
+
 
 
