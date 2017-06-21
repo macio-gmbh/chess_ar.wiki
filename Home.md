@@ -85,9 +85,6 @@ Das Logging erfolgt innerhalb des ChessARControllers. Dabei handelt es sich um e
 
 # Implementierung der Module
 In der Implementierungsphase wurden alle grundlegenden Module in ihrer Grundfunktionalität erfolgreich umgesetzt. So steht am Ende dieser Phase ein erster Prototyp, der eben diese Funktionalitäten abdeckt.
-
-Als Entwicklungs-IDE wurde CLion von der Firma Jetbrains und CMAKE zum Erstellen des Programmes genutzt. Als Compiler auf Windows wurde MinGw-64 genutzt.
-
 Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klassen und Channel. So werden zum Beispiel RabbitMQ-Channel zwischen verschiedenen Komponenten wie folgt im Camelcase benannt ControllerToGui oder  ('Sendende-Komponente To (zu Deutsch: nach) Empfangende-Komponente').
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
@@ -184,7 +181,9 @@ Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu eine
 
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
-Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. 
+### main
+Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Wichtig zu Beachten bei diesem Zobrist Hash ist, dass der für den Zobrist verwendete FEN-String nur eine konkrete Brett darstellung beinhaltet, da das Computer Vision Modul keine Schachlogik erkennt. Entsprechend darf der Zobrist Hash nicht neu berechnet werden, wenn die Schachlogik auf das neu erkannte Spielbrett angewendet worden ist. Wird das trotzdem getan, wird in jeder eingehenden Nachricht ein neuer Zug erkannt. 
+
 Dann muss der aktuelle Spieler bestimmt werden. Das wird so umgesetzt, dass bei Erkennen der Startkonfiguration Weiß als aktueller Spieler gesetzt wird. Bei jeder neu erkannten Spielbrett Konfiguration wird der Spieler angepasst und bei jedem zweiten Mal der Halbzug um eins erhöht. 
 Im folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderchte etc berechnet. Diese Werte und Rechte werden dann auch dem Spielbrett-Objekt entsprechend gesetzt, damit ein korrekter FEN-String aus dem Brett erzeugt werden kann.
 Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  genererieren.
@@ -289,14 +288,6 @@ Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und 
 
 ## Umsetzung des Moduls Log
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
-
-## Fazit
-Im Laufe des Projektes wurde in lauffähiger Prototyp mit C++ und CMAKE entwickelt, welcher auf verschiedenen Plattformen (Linux, Windows) eingesetzt werden kann und als Basis für weitere Entwicklungen dienen kann. Eingesetzt wurden unter anderem die Frameworks / Librarys OpenCV, BOOST, RabbitMQ und Stockfish.
-
-Wg. in der Implementierung auftauchenden Problemen (siehe Abschnitt Implementierung) konnte leider jedoch nicht alles wie geplant umgesetzt werden. Einige Entwicklungen liefen leider in Sackgassen, wodurch sie komplett verworfen oder vorerst deaktiviert werden mussten. Diese Probleme konnten leider bei der Konzeption noch nicht vorhergesehen werden. 
-
-Auch die Entwicklung für viele Plattformen hat etwas mehr Zeit benötigt, unter Windows sind 
-
 
 
 
