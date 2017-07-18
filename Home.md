@@ -56,13 +56,13 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. 
 
 ### Modul ChessAREye
-Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder mit Hilfe von OpenCV aus, um das Schachbrett und die aktuelle Figuren-Konfiguration zu erkennen. Dazu werden Linien im Bild gesucht und deren Schnittpunkte berechnet, woraus Rechtecke erstellt werden. Ziel ist es, das ganze Schachbrett als Rechteck zu erkennen um dann mit Hilfe einer perspektivischen Transformation gegebenenfalls vorhandene Rotationen der Kamera zu korrigieren. Dadurch liegt das Bild vom Schachbrett in einer exakten Vogelperspektive vor, was das Finden einzelner Schachfelder sehr vereinfacht. Jedes Feld wird einzeln betrachtet und mit Hilfe eines Klassifikators (vermutlich mit einem Machine Learning Ansatz) werden Figuren und leere Felder erkannt. Mit allen erkannten Figuren ist auch die aktuelle Schach-Konfiguration bekannt. Eventuell vorhandene Fehler (Figuren gar nicht erkannt, Felder nicht erkannt) müssen interpoliert werden.
+Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder mit Hilfe von OpenCV aus, um das Schachbrett und die aktuelle Figuren-Konfiguration zu erkennen. Dazu werden Linien im Bild gesucht und deren Schnittpunkte berechnet, woraus Rechtecke erstellt werden. Ziel ist es, das ganze Schachbrett als Rechteck zu erkennen um dann mit Hilfe einer perspektivischen Transformation gegebenenfalls vorhandene Rotationen der Kamera zu korrigieren. Dadurch liegt das Bild vom Schachbrett in einer exakten Vogelperspektive vor, was das Finden einzelner Schachfelder sehr vereinfacht. Jedes Feld wird einzeln betrachtet und mit Hilfe eines Klassifikators (vermutlich mit einem Machine Learning Ansatz) werden Figuren und leere Felder erkannt. Mit allen erkannten Figuren ist auch die aktuelle Schachkonfiguration bekannt. Eventuell vorhandene Fehler (Figuren gar nicht erkannt, Felder nicht erkannt) müssen interpoliert werden.
 
 ### Modul ChessARController
-Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREye entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
+Der ChessARController speichert den aktuellen  Spielstand und nimmt eine vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREye entgegen und parst die Nachricht. Aus dem Ergebnis wird eine aktuelle Darstellung des Spielbrettes zu generiert. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
 
 ### Modul Zugvorschlagsserver 
-Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. 
+Das Modul Zugvorschlagsserver ist eine externe Komponente. Diese Komponente kann beliebig ausgetauscht werden. Die einzigen Anforderungen sind, dass der Server das CECP Protokoll verwendet und Zugvorschläge bereitstellen kann. 
 
 ### Modul GUI
 Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt den aktuellen Aufbau des Spielbrettes  und den aktuellen Zugvorschlag mit ein.  
@@ -71,7 +71,7 @@ Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt 
 Bei dem Log handelt es sich um eine Textdatei, welche aus dem ChessARController heraus erstellt wird.  Es werden der aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
 
 ### Schnittstelle ChessAREye mit ChessARController
-Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als String.  In diesem wird der aktuelle Spielaufbau in der [FEN-Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet.  Zobrist Hashing erlaubt einen eindeutigen Hashwert für jede mögliche Spielkonfiguration zu erzeugen.
+Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als String.  In diesem wird der aktuelle Spielaufbau in der [FEN-Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet.  Zobrist-Hashing erlaubt es einen eindeutigen Hashwert für jede mögliche Spielkonfiguration zu erzeugen.
 Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann, wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
 
 ### Schnittstelle ChessARController mit dem Zugvorschlagsserver 
@@ -100,16 +100,16 @@ Ist die Klasse, mit der sich ein Schachbrett darstellen lässt. Sie verfügt üb
 
 Ansonsten verfügt diese Klasse über eine `toString`-Methode, mit der sich ein passender FEN-String zu dem Brett generieren lässt.
 
-#### Die Zobrist- Klasse
-[Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) erlaubt es eine Schachbrett Konfiguration in einer 64-Bit Zahl darzustellen. Dabei werden vordefinierte Hash Werte für jede Figur auf jeder Position verwendet. Diese Hashwerte werden [Zobrist Schlüssel Werte](  https://github.com/albertoruibal/carballo/blob/master/core/src/main/java/com/alonsoruibal/chess/hash/ZobristKey.java) genannt. Der Zobrist Hash wird aus diesen Schlüsselwerten mit XOR-Operationen  aus einem FEN-String erzeugt. 
+#### Die Zobrist-Klasse
+[Zobrist-Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) erlaubt es eine Schachbrett Konfiguration in einer 64-Bit Zahl darzustellen. Dabei werden vordefinierte Hashwerte für jede Figur auf jeder Position verwendet. Diese Hashwerte werden [Zobrist Schlüssel Werte](  https://github.com/albertoruibal/carballo/blob/master/core/src/main/java/com/alonsoruibal/chess/hash/ZobristKey.java) genannt und von dem verlinkten Projekt übernommen. Der Zobrist-Hash wird aus diesen Schlüsselwerten mit XOR-Operationen  aus einem FEN-String erzeugt. 
 
 ## Umsetzung des Moduls GUI
-Das Modul der GUI ist Momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessARController verbunden ist. Der Entsprechende Channel wird über einen Provider, einen Port sowie einen Namen eindeutig identifiziert. 
+Das Modul der GUI ist momentan als eigenes Teilprojekt umgesetzt. Es handelt sich dabei um eine Klasse die an einer RabbitMQ Schnittstelle mit dem ChessARController verbunden ist. Der Entsprechende Channel wird über einen Provider, einen Port sowie einen Namen eindeutig identifiziert. 
 In der aktuellen Version findet die Ausgabe des Spielstatus noch auf der Konsole statt. Die Ausgabe findet in einer Prettyprinter Methode 'printBoard' statt. Bei der Erstellung dieser Funktion wurde vor allem darauf geachtet, dass die Schachbrett Konventionen eingehalten sind. Das Lesen des Schachbrettes soll durch die entsprechende Benennung der Spalten mit Buchstaben und der Zeilen mit Zahlen erleichtert werden. Außerdem wird es einem potentiellen Nutzer so leichter fallen einen Zugvorschlag zu interpretieren. 
 Durch die Art der Buchstaben innerhalb des Schachbrettes werden die Figuren des schwarzen Spielers (Kleinbuchstaben) von denen des weißen Spielers (Großbuchstaben) unterschieden. 
 Zusammen mit dem Spielbrett werden auch der Spieler der gerade an der Reihe ist und ein Zugvorschlag ausgegeben. 
 
-Die Gui-Komponente erhält ihre Eingaben nur durch die Verbindung zum ChessARController. Somit ist die Ausgabe nur eine Digitalisierung des realen Schachbrettes. 
+Die GUI-Komponente erhält ihre Eingaben nur durch die Verbindung zum ChessARController. Somit ist die Ausgabe nur eine Digitalisierung des realen Schachbrettes. 
 
 `--------------- This is a test output---------------`
 
@@ -144,14 +144,14 @@ In der dritten Zeile sieht man die Nachricht, die die GUI-Komponente erhält, ei
 Danach folgt die leserlich aufbereitete Version des Spielbrettes und der Spieler, der als nächstes An der Reihe ist. Der Zugvorschlag `a2a3` bedeutet, dass der Spieler mit der Farbe Weiß überlegen sollte seine Figur auf dem Feld A2 auf das Feld A3 zu setzen. 
 
 ### Ausblicke in die Zukunft
-Auf lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten Die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Dabei wäre es empfehlenswert sich auf das UCI-Protokoll festzulegen, da es sich bei diesem Protokoll um ein Neueres handelt, welches von den meisten bestehenden grafischen Oberflächen verstanden wird und ebenso für den Menschen leicht zu lesen ist. Dazu müsste auch überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von ChessEngines zugreifen.
+Auf lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Es wäre empfehlenswert sich auf das UCI-Protokoll festzulegen. UCI ist ein aktuelleres Protokoll im Vergleich zu CECP. Es wird von den Meisten bestehenden Grafischenoberflächen verstanden und ist ebenso für den Menschen leicht zu lesen. Dazu müsste überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von ChessEngines zugreifen.
 
 
 ## Umsetzung des Moduls ChessARController
 In der momentanen Umsetzung ist der Controller vor allem eine Komponente, die den Informationsfluss verwaltet. Konkret bedeutet das, dass der Controller mit  drei anderen Komponenten kommuniziert. Das sind zum einen die Computervision-Komponente ChessAREye und zum anderen die Ausgabe-Komponente ChessGui und eine externe ChessEngine, die als KI verwendet wird. Die Kommunikation mit den internen Komponenten läuft dabei über RabbitMQ Channel.
 * Channel von der Computervision-Komponente zum Controller
   * Name: `EyeToController`
-  * Übermittelt einen FEN-String von der ComputerVision zum Controller. Dieser String muss nur eine korrekte Feldkonfiguration beinhalten. Die Restliche Logik. Erkennen von Rochaden, Schlagen im vorüber Gehen wird vom Controller berechnet. 
+  * Übermittelt einen FEN-String von der ComputerVision zum Controller. Dieser String muss nur eine korrekte Feldkonfiguration beinhalten. Die restliche Logik z.B. das Erkennen von Rochaden, Schlagen-im-vorüber-Gehen usw. wird vom Controller berechnet. 
 *  Channel vom Controller zur GUI-Komponente
    * Name: `ControllerToGui`
    * Übermittelt einen String, der sich aus der aktuellen Spielbrettkonfiguration und einem Zugvorschlag zusammensetzt.
@@ -182,9 +182,9 @@ Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu, ein
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
 ### main
-Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der Computer Vision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Wichtig zu beachten bei diesem Zobrist Hash ist, dass der für den Zobrist verwendete FEN-String nur eine konkrete Brettdarstellung beinhaltet, da das Computer Vision Modul keine Schachlogik erkennt. Entsprechend darf der Zobrist-Hash nicht neu berechnet werden, wenn die Schachlogik auf das neu erkannte Spielbrett angewendet worden ist. Wird das trotzdem getan, wird in jeder eingehenden Nachricht ein neuer Zug erkannt. 
+Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der Computer Vision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Wichtig für den Zobrist Hash zu beachten ist, dass der für den Zobrist verwendete FEN-String nur eine korrekte Brettdarstellung beinhaltet muss. Da das Computer Vision Modul keine Schachlogik erkennt muss der FEN-String vorher auf Korrektheit geprüft werden. Erst im Anschluss darf der Hashwert berechnet werden. Der der Zobrist-Hash wird nicht neu berechnet, wenn die Schachlogik auf das neu erkannte Spielbrett angewendet worden ist. 
 
-Dann muss der aktuelle Spieler bestimmt werden. Das wird so umgesetzt, dass bei Erkennen der Startkonfiguration Weiß als aktueller Spieler gesetzt wird. Bei jeder neu erkannten Spielbrett Konfiguration wird der Spieler angepasst und bei jedem zweiten Mal der Halbzug um eins erhöht. 
+Dann muss der aktuelle Spieler bestimmt werden. Das wird so umgesetzt, dass beim Erkennen der Startkonfiguration Weiß als aktueller Spieler gesetzt wird. Bei jeder neu erkannten Spielbrett Konfiguration wird der Spieler angepasst und bei jedem zweiten Mal der Halbzug um eins erhöht. 
 Im Folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderechte und so weiter berechnet. Diese Werte und Rechte werden dann auch dem Spielbrett-Objekt entsprechend gesetzt, damit ein korrekter FEN-String aus dem Brett erzeugt werden kann.
 Erst wenn das neue Spielbrett fertig konfiguriert ist, wird die ChessEngine über den `ChessEngineCommunicater` gestartet um den Besten zu  generieren.
 Ist dies geschehen wird das Ergebnis über den `ControllerToGui`-Channel an die GUI gesendet.
@@ -285,7 +285,7 @@ _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 Das Modul Log wurde wg. Komplikationen in den anderen Modulen bei der Umsetzung und der kurzen verbleibenden Zeit für das erste Release nicht umgesetzt.
 
 # Fazit
-In Summe lief das Projekt sehr gut. Auch wenn am Ende noch einige Punkte in der Implementierung nicht umgesetzt werden konnten. Das ist allerdings vor allem der Tatsache geschuldet, dass das Projekt ursprünglich auf vier Teilnehmer ausgelegt war und nicht auf zwei. Die im Verlauf des Projektes aufgetretenen Komplikationen konnten in den Meisten Fällen gut gelöst werden. Interessant war, dass vor allem an Stellen Komplikationen auftraten, mit denen wir nicht gerechnet hatten. Daraus ist zu schließen, dass man grundsätzlich mehr Zeit für eine Aufgabe einplanen sollte als man zunächst vermutet.
+In Summe lief das Projekt sehr gut. Auch wenn am Ende noch einige Punkte in der Implementierung nicht umgesetzt werden konnten. Das ist allerdings vor allem der Tatsache geschuldet, dass das Projekt ursprünglich auf vier Teilnehmer ausgelegt war und nicht auf zwei. Die im Verlauf des Projektes aufgetretenen Komplikationen konnten in den meisten Fällen gut gelöst werden. Interessant war, dass vor allem an Stellen Komplikationen auftraten, mit denen wir nicht gerechnet hatten. Daraus ist zu schließen, dass man grundsätzlich mehr Zeit für eine Aufgabe einplanen sollte als man zunächst vermutet.
 Insbesondere positiv ist, dass die Architektur aus der Planungsphase genau umgesetzt werden konnte. 
 
 
