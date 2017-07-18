@@ -50,7 +50,7 @@ Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten 
 
 ## Architektur
 Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker (RabbitMQ) mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
-![](http://i.imgur.com/BuSyghv.png)
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/architecture.png]]
 
 ## Übergreifende Bibliothek
 Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. 
@@ -215,7 +215,7 @@ Folgende Punkte konnten durch den durch die unten erläuterten Probleme entstand
 ## Umsetzung des Moduls ChessAREye
 Vor der eigentlichen Umsetzung wurde zuerst in der 3D-Engine Unity3D und der auf C# portierten OpenCV Bibliothek OpenCVSharp eine virtuelle 3D-Schachszene nachgebaut, um sich näher mit den Funktionen und ggf. Lösungen als Prototyp auseinander zu setzten. Die Erkennung wurde allerdings nur bis zur Felder-Erkennung entwickelt, da in OpenCVSharp viele Funktionen fehlen oder Fehlerhaft sind (SVMs z.B.) Im Anschluss wurde mit der Webcam ein reelles Bild aufgenommen und in Unity geladen, um die Parameter auf das echte Schachbrett abstimmen zu können. 
 
-![](http://i.imgur.com/f9UbvwRh.png)
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/prototype.jpg]]
 _Protyp in Unity und geladenes reelles Schachbrett_
 
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1. N, -1 für keine Kamera) konfiguriert werden. Desweiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
@@ -234,13 +234,16 @@ Nachdem das Programm gestartet, die Config- und Trainingsdateien eingelesen wurd
 Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sollte keine Kamera vorhanden sein, wird ein zuvor aufgenommenes Test-Bild verwendet. Das Bild wird ein Grau-Bild umgewandelt, da die meisten Funktionen von OpenCV direkt ein Grau-Bild benötigen. Zusätzlich wird das Bild entzerrt und mit Hilfe der Kamera-Matrix kalibriert.
 
 ### Schachbrett Erkennung
-Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard()` die Außenkanten des Schachbretts gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet. Diese Funktion wurde jedoch auskommentiert, da sie nur im Standbild sauber funktioniert hat und das Bild ansonsten zu stark verzerrt hat. Die Funktion `GetChessboardCorners()` von OpenCV kann hier leider nicht verwendet werden, da sie nur bei leeren und sehr gerade aufgenommenen Schachbrettern funktioniert.
+Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard()` die Außenkanten des Schachbretts anhand detektierte Linien gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet. 
+
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/board_detection.PNG]]
+_Erkennung des Schachbretts mit den Außenlinien und korrgiertem End-Bild._
 
 ### Felder Erkennung
 Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Dazu werden mit Hilfe der OpenCV-Funktion `Canny()` Kanten und `HoughLines()` Linien in den Kanten detektiert. Zu Erkennung der Felder werden Konturen in den Linien gesucht, was nur Vierecken entsprechen kann.
 Die Konturen der Vierecke werden Approximiert (`approxPolyDP`, Konturen sind keine Rechtecke). Falls das Approximierte Element 4 Punkte und gewissen Größen-Vorgaben (`maxPeri` und `minPeri`) entsprecht, wird es als Feld erkannt und gespeichert. Die Felder werden nach X- und Y-Koordinaten sortiert, sodass vom Feld auf die genaue Brett-Position zurück geschlossen werden kann. 
 
-![](http://i.imgur.com/jk7dYG8m.png)
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/quad_detection.jpg]]
 
 _Erkannte Linien des Schachbretts (Bild wie oben beim Prototyp)_
 
@@ -251,7 +254,7 @@ Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu 
 Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
 Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hinzugefügt, welches später in ein `ChessBoard`-Objekt gepackt.
 
-![](http://i.imgur.com/1l1pmtGl.png)
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/figure_detection.jpg]]
 _Erkannte Felder (Vierecke) und Figuren inkl. Farben ins Bild geschrieben_
 
 ### Versenden und ggf. speichern der Daten
@@ -264,13 +267,12 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 
 * Die bereitgestellte Kamera `LifeCam HD3000` von Microsoft hatte leider keine Möglichkeit, sie an einem Stativ zu befestigen und lieferte auch bei HD-Auflösung nur sehr verwaschene Bilder, weswegen auf die bereits vorhandene Webcam Logitech C920 umgestiegen.
 
-* Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. ![](http://i.imgur.com/fZmBOhO.png)
+* Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. !
+
+[[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/wrong_calibration.png]]
 _Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
 
-* Die Erkennung des eigentlichen Schachbretts funktioniert über die Linien Erkennung leider nur relativ schlecht. Bei einem Standbild ist dieser Fehler nicht merkbar, bei einem Livebild bekommt man dadurch jedoch keine gute Permanente Erkennung hin (jedenfalls nicht, wenn die Kamera und alles andere 100% fest ist). Ein Versuch, nur die Außenecken des Schachbretts zu erkennen, es Perspektivisch zu verzerren sodass das Schachbrett immer im gleichen Ausschnitt zu sehen ist, konnte leider nicht zufriedenstellend implementiert werden. Hier wäre sicherlich ein kleines trainiertes Neuronales Netz oder ein anderes Machine-Learning Verfahren angebracht, welches nur die Ecken des Schachbretts erkennt. Ein solches Verfahren konnte jedoch in der geringen Zeit nicht noch zusätzlich implementiert werden.
-werden. Ein Video zu der Problematik kann hier betrachtet werden: 
-[http://i.imgur.com/3WYon2z.gifv](http://i.imgur.com/3WYon2z.gifv). 
-Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und könnte sicher etwas vereinfacht werden. Wenn man das Transformierte (Homographie) Schachbrett hat, gibt es sicherlich einfachere Methoden, Vierecke zu erkennen, ich konnte während der Arbeit aber keine wirklich funktionierende Alternative finden.
+* Die Erkennung des eigentlichen Schachbretts funktioniert über die Linien Erkennung leider nur relativ schlecht. Bei einem Standbild ist dieser Fehler nicht merkbar, bei einem Livebild jedoch treten öfters Ausreißer auf. Ein Versuch, nur die Aussenecken des Schachbretts zu erkennen, es Perspektivisch zu verzerren sodass das Schachbrett immer im gleichen Ausschnitt zu sehen ist, funktioniert zwar, die Ausreißer müssten jedoch noch besser gefiltert werden. Hier wäre sicherlich ein kleines trainiertes Neuronales Netz oder ein anderes Machine-Learning Verfahren angebracht, welches nur die Ecken des Schachbretts erkennt. Ein solches Verfahren konnte jedoch in der geringen Zeit nicht noch zusätzlich implementiert werden. Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und könnte sicher etwas vereinfacht werden. Wenn man das Transformierte (Homographie) Schachbrett hat, gibt es sicherlich einfachere Methoden, Vierecke zu erkennen. Wir konnten jedoch während der Arbeit aber keine wirklich funktionierende Alternative finden.
 
 * Ursprünglich sollte das Modul sich an diesem [Paper](https://web.stanford.edu/class/ee368/Project_Spring_1415/Reports/Danner_Kafafy.pdf) orientieren. Leider wurde jedoch kein Code bereitgesellt, wodurch von der Implementierung abgewichen wurde. Es sollten aber zumindest die im Paper genannten Deskriptoren (FourierDescriptor) verwendet werden. Es gab jedoch nirgends eine vernünftig funktionierende Bibliothek dazu und eine eigene Implementierung ist leider auch schief gegangen, weswegen zurzeit HOG-Deskriptoren anhand dieses [Tutorials](http://www.learnopencv.com/image-recognition-and-object-detection-part1/). Diese funktionieren jedoch nicht 100%, da der HOG-Deskriptor nicht Rotations- oder Skalierungs-Invarient ist. Desweiteren werden wahrscheinlich wesentlich mehr Trainings Dateien benötigt, wozu man von Hand viele verschiedene Positionen auf dem Brett nachstellen, aufnehmen und die Figuren von Hand den Klassen zuweisen, was  zusätzliche Zeit und Arbeit kostet. Es wurde auch versucht, Googles Tensorflow zu verwenden, welches ein fertig trainiertes Neuronales Netz liefert, wobei man nur die letzte Stufe neu trainieren und ihm so Klassen beibringen kann. Die Erkennungsrate ist hier sehr hoch, jeder einzelne Durchgang dauert doch selbst auf einem relativ guten Rechner einige Sekunden, was bei 64 Aufrufen für das ganze Schachbrett leider nicht schnell genug ist.
 
