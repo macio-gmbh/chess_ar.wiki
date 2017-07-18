@@ -1,8 +1,14 @@
 # Inhaltsverzeichnis
-* [Home][home]
-* [Technical documentation][techdocs]
-* [User manual][usermanual]
+* [Einleitung][einleitung]
+* [Terminplan][terminplan]
+* [Analyse][analyse]
+* [Entwurf][entwurf]
+* [Implementierung][implementierung]
+* [Fazit][fazit]
 
-[home]: https://github.com/myproject/wiki/Home
-[techdocs]: https://github.com/myproject/wiki/Technical-documentation
-[usermanual]: https://github.com/myproject/wiki/User-manual
+[einleitung]:  https://github.com/macio-gmbh/chess_ar/wiki#einleitung
+[terminplan]: https://github.com/macio-gmbh/chess_ar/wiki#terminplan
+[analyse]: https://github.com/macio-gmbh/chess_ar/wiki#analyse
+[entwurf]: https://github.com/macio-gmbh/chess_ar/wiki#entwurf
+[implementierung]:https://github.com/macio-gmbh/chess_ar/wiki#implementierung
+[fazit]: https://github.com/macio-gmbh/chess_ar/wiki#fazit
