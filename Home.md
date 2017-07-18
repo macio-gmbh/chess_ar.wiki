@@ -27,7 +27,7 @@ Die Macio GmbH stellte folgende Materialien für die Durchführung des Projektes
 Für die Projektarbeit wird von der Firma Macio die Hardware und ein Repository zur Verfügung gestellt. Zur Hardware gehört ein Raspberry Pi, eine Kamera für die Bilderkennung und pro Teammitglied ein Schachbrett. Das zur Verfügung gestellte Repository befindet sich auf Github und gehört der Firma Macio. 
 
 ## Entwicklungsanforderungen
-In der Analysephase haben wir uns dazu entschieden, dass das Projekt in C++ geschrieben werden soll. Für die Bilderkennung auf dem Raspberry Pi soll  unter anderem die Open Source Bibliothek OpenCV verwendet werden. Die Bilderkennung soll das Schachbrett aus einer zunächst fixen Position unter festen Lichtverhältnissen erkennen. Hierzu besteht bereits ein erster Prototyp mit einer Simulation am Computer. Für die Dokumentation soll Doxygen verwendet werden. Desweitern soll während der Projektarbeit mit Cmake gearbeitet werden und ein entsprechendes Buildscript bereit gestellt werden. Desweiteren sollen alle Ausgaben des Programmes zunächst nur auf der Konsole dargestellt werden. Mögliche Zugvorschläge oder Weitere Visualisierungen sollen Xboard von Gnu verwenden. Insbesondere ist hierbei das Chess Engine Communication Protocol (CECP) interessant. Dieses Protokoll kann dafür verwendet werden Zugvorschläge von einem externen Server zu beziehen.
+In der Analysephase haben wir uns dazu entschieden, dass das Projekt in C++ geschrieben werden soll. Für die Bilderkennung auf dem Raspberry Pi soll die Open Source Bibliothek OpenCV verwendet werden. Die Bilderkennung soll das Schachbrett aus einer zunächst fixen Position unter festen Lichtverhältnissen erkennen. Hierzu besteht bereits ein erster Prototyp mit einer Simulation am Computer. Für die Dokumentation soll Doxygen verwendet werden. Desweitern soll während der Projektarbeit mit Cmake gearbeitet werden und ein entsprechendes Buildscript bereit gestellt werden. Desweiteren sollen alle Ausgaben des Programmes zunächst nur auf der Konsole dargestellt werden. Mögliche Zugvorschläge oder Weitere Visualisierungen sollen Xboard von Gnu verwenden. Insbesondere ist hierbei das Chess Engine Communication Protocol (CECP) interessant. Dieses Protokoll kann dafür verwendet werden Zugvorschläge von einem externen Server zu beziehen.
 
 ## Komponenten
 Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
@@ -46,7 +46,7 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein MessageBroker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
 
 # Entwurf
-Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde Clion als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
+Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde CLion von JetBrains, als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
 
 ## Architektur
 Die einzelnen Module existieren unabhängig  voneinander und sind über einen Message Broker (RabbitMQ) mit einander verbunden. Dadurch wird erreicht, dass einzelne Module ausgetauscht werden können, ohne dass die anderen Module geändert werden müssen. Um sicherzustellen, dass diese Eigenschaft erhalten bleibt wurden die einzelnen Schnittstellen zwischen den Modulen vordefiniert.
@@ -56,7 +56,7 @@ Die einzelnen Module existieren unabhängig  voneinander und sind über einen Me
 Damit einige Klassen nicht doppelt implementiert werden müssen gibt es eine Statische Bibliothek, welche die gemeinsamen Klassen aller Module (ChessBoard, RabbitMQ API usw.) enthält. 
 
 ### Modul ChessAREye
-Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder mit Hilfe von OpenCV aus um das Schachbrett und die aktuelle Figuren-Konfiguration zu erkennen. Dazu werden Linien im Bild gesucht und deren Schnittpunkte berechnet, woraus Rechtecke erstellt werden. Ziel ist es, das ganze Schachbrett als Rechteck zu erkennen um dann mit Hilfe einer perfektivischen Transformation ggf. vorhandene Rotationen der Kamera zu korrigieren. Dadurch liegt das Bild vom Schachbrett in einer exakten Vogelperspektive vor, was das finden einzelner Schach-Felder sehr vereinfacht. Jedes Feld wird dann einzeln betrachtet und mit Hilfe eines Klassifikators (vermutlich mit einem Machine Learning Ansatz) Figuren und leere Felder erkannt. Mit allen erkannten Figuren ist damit auch die aktuelle Schach-Konfiguration bekannt. Evtl. vorhandene Fehler (Figuren gar nicht erkannt, Felder nicht erkannt) müssen interpoliert werden.
+Bei dem Modul ChessAREye handelt es sich um die Komponente, die die Bilderkennung realisiert. Sie wertet die von der Kamera aufgenommenen Bilder mit Hilfe von OpenCV aus, um das Schachbrett und die aktuelle Figuren-Konfiguration zu erkennen. Dazu werden Linien im Bild gesucht und deren Schnittpunkte berechnet, woraus Rechtecke erstellt werden. Ziel ist es, das ganze Schachbrett als Rechteck zu erkennen um dann mit Hilfe einer perfektivischen Transformation ggf. vorhandene Rotationen der Kamera zu korrigieren. Dadurch liegt das Bild vom Schachbrett in einer exakten Vogelperspektive vor, was das finden einzelner Schach-Felder sehr vereinfacht. Jedes Feld wird dann einzeln betrachtet und mit Hilfe eines Klassifikators (vermutlich mit einem Machine Learning Ansatz) Figuren und leere Felder erkannt. Mit allen erkannten Figuren ist damit auch die aktuelle Schach-Konfiguration bekannt. Eventuel vorhandene Fehler (Figuren gar nicht erkannt, Felder nicht erkannt) müssen interpoliert werden.
 
 ### Modul ChessARController
 Der ChessARController speichert den aktuellen  Spielstand und nimmt eine Vermittelnde Rolle zwischen den einzelnen Modulen ein. Er nimmt Nachrichten des Moduls ChessAREye entgegen und parst die Nachricht um daraus eine aktuelle Darstellung des Spielbrettes zu generieren. Diese wird dann genutzt um bei einer festgestellten Änderung Zugvorschläge vom Zugvorschlagsserver zu erfragen und eine neue Darstellung auf der GUI zu erzeugen.
@@ -68,11 +68,11 @@ Das Modul Zugvorschlagsserver ist eine Externe Komponente. Diese Komponente kann
 Das Modul GUI dient dazu alle bekannten Informationen auszugeben. Das schließt den aktuellen Aufbau des Spielbrettes  und den aktuellen Zugvorschlag mit ein.  
 
 ### Modul Log
-Bei dem Log handelt es sich um eine Textdatei, welche aus dem ChessARController heraus erstellt wird.  Es werden der Aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
+Bei dem Log handelt es sich um eine Textdatei, welche aus dem ChessARController heraus erstellt wird.  Es werden der aktuelle Spieler und der Brettzustand gespeichert um ein Spiel wieder herstellen zu können.
 
 ### Schnittstelle ChessAREye mit ChessARController
-Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als JASON String.  In diesem JASON wird der aktuelle Spielaufbau in der [FEN Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet. 
-Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
+Die Kommunikation zwischen dem Modul ChessAREye und dem ChessARController funktioniert über Channel. Dazu wird der Message Broker RabbitMQ verwendet. ChessAREye publiziert über einen Channel das aktuell erkannte Schachbrett als String.  In diesem wird der aktuelle Spielaufbau in der [FEN-Notation](https://de.wikipedia.org/wiki/Forsyth-Edwards-Notation) und einem zugehörigen Hashwert gespeichert. Als Hash-Funktion wird das [Zobrist Hashing](https://en.wikipedia.org/wiki/Zobrist_hashing) verwendet.  Zobrist Hashing erlaubt einen eindeutigen Hashwert für jede mögliche Spielkonfiguration zu erzeugen.
+Der ChessARController abonniert diesen Channel und liest alle empfangenen Nachrichten ein. Dabei speichert er immer den letzten Hashwert und verwirft Nachrichten mit identischem  Hashwert. Nur dann, wenn der Hashwert sich ändert wird die komplette Nachricht ausgelesen und weiterverarbeitet.
 
 ### Schnittstelle ChessARController mit dem Zugvorschlagsserver 
 Der ChessARController fordert über das CECP Protokoll einen Zugvorschlag vom Zugvorschlagsserver an. 
@@ -89,7 +89,7 @@ Ein wichtiger Aspekt war die sprechende Benennung der Variablen, Methoden, Klass
 Neben der Implementierung der allerersten Version werden in diesem Kapitel auch die Stellen des Programmes aufgezeigt, die in Zukunft weiter Ausbau fähig sind. Außerdem werden eventuelle Risiken und neue Fragestellungen aufgestellt, die es bei der weiteren Entwicklung zu berücksichtigen gilt.
 
 ## Umsetzung  der übergreifenden Bibliothek (SharedLib)
-Die Statische Bibliothek wurde gemäß dem Konzept umgesetzt. Sie enthält neben Schach spezifischen Klassen auch Klassen die die Vorarbeit für die RabbitMQ-Kommunikation zwischen den einzelnen Modulen kapselt. 
+Die statische Bibliothek wurde gemäß dem Konzept umgesetzt. Sie enthält neben Schach spezifischen Klassen auch Klassen die die Vorarbeit für die RabbitMQ-Kommunikation zwischen den einzelnen Modulen kapselt. 
 
 ### Schach spezifische Klassen
 #### Chessboard
