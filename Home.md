@@ -43,7 +43,7 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
      *  UI Ebene, die den aktuellen Spielstand auf der XBoard UI anzeigt, inklusive Zugvorschläge (optional)
      *  UI Ebene, die das Kamerabild inklusive eingeblendeter Zugvorschläge wieder gibt (optional)
 
-Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein MessageBroker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
+Für die Kommunikation zwischen den einzelnen Komponenten scheint sich ein Message Broker in der Art von RabbitMQ oder ROS (Robot Operating System) anzubieten.
 
 # Entwurf
 Während der Entwurfsphase wurde entschieden, die in der Analyse festgestellten Komponenten weitgehend zu erhalten.  Hinzugekommen ist noch ein weiteres Modul zum Loggen. Desweiteren wurde CLion von JetBrains, als Entwicklungsumgebung und Git zur Versionsverwaltung festgelegt.
