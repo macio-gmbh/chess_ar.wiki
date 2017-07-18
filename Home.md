@@ -139,7 +139,7 @@ Die Gui-Komponente erhält ihre Eingaben nur durch die Verbindung zum ChessARCon
 `Next recommened move is:  a2a3 `
 
 
-Die Beispiel Ausgabe ist in diesem Fall wie folgt zu interpretieren:
+Die Beispielausgabe ist in diesem Fall wie folgt zu interpretieren:
 In der dritten Zeile sieht man die Nachricht, die die GUI-Komponente erhält, eine Spielbrettkonfiguration und eine UCI Ausgabe mit dem nächstmöglichen Zug. 
 Danach folgt die leserlich aufbereitete Version des Spielbrettes und der Spieler, der als nächstes An der Reihe ist. Der Zugvorschlag `a2a3` bedeutet, dass der Spieler mit der Farbe Weiß überlegen sollte seine Figur auf dem Feld A2 auf das Feld A3 zu setzen. 
 
@@ -182,7 +182,7 @@ Die Kommunikation erfolgt über Inter Process Communication. Sie dient dazu, ein
 In diesem Skript wird Stockfish dazu veranlasst einen besten Zug bis zu einer Berechnungstiefe von vier zu berechnen. Die Berechnungstiefe wird deswegen begrenzt, da der Aufwand für eine solche Berechnung mit größer werdender Tiefe exponentiell steigt, entsprechend würde sich die Komplexität auch auf die Berechnungsdauer auswirken.  
 
 ### main
-Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der ComputerVision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Wichtig zu Beachten bei diesem Zobrist Hash ist, dass der für den Zobrist verwendete FEN-String nur eine konkrete Brett Darstellung beinhaltet, da das Computer Vision Modul keine Schachlogik erkennt. Entsprechend darf der Zobrist Hash nicht neu berechnet werden, wenn die Schachlogik auf das neu erkannte Spielbrett angewendet worden ist. Wird das trotzdem getan, wird in jeder eingehenden Nachricht ein neuer Zug erkannt. 
+Der Ablauf im Controller sieht wie folgt aus zunächst werden alle notwendigen Werte vorinitialisiert. In einer Endlosschleife wird dann auf eine neue Eingabe von der Computer Vision gewartet. Dabei blockiert der Receiver solange bis er eine neue Nachricht vom `EyeToController`-Channel erhält. Diese Nachricht wird dann über einen `Zobrist`-Hash mit dem aktuellen Spielbrett verglichen und verworfen, wenn es sich dabei um das Gleiche handelt. Wichtig zu beachten bei diesem Zobrist Hash ist, dass der für den Zobrist verwendete FEN-String nur eine konkrete Brettdarstellung beinhaltet, da das Computer Vision Modul keine Schachlogik erkennt. Entsprechend darf der Zobrist-Hash nicht neu berechnet werden, wenn die Schachlogik auf das neu erkannte Spielbrett angewendet worden ist. Wird das trotzdem getan, wird in jeder eingehenden Nachricht ein neuer Zug erkannt. 
 
 Dann muss der aktuelle Spieler bestimmt werden. Das wird so umgesetzt, dass bei Erkennen der Startkonfiguration Weiß als aktueller Spieler gesetzt wird. Bei jeder neu erkannten Spielbrett Konfiguration wird der Spieler angepasst und bei jedem zweiten Mal der Halbzug um eins erhöht. 
 Im Folgenden werden dann neben der Aufstellung und dem Spieler noch die Werte wie ganzer Zug Rochaderechte und so weiter berechnet. Diese Werte und Rechte werden dann auch dem Spielbrett-Objekt entsprechend gesetzt, damit ein korrekter FEN-String aus dem Brett erzeugt werden kann.
