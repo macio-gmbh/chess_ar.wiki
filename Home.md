@@ -257,8 +257,13 @@ Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hi
 [[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/figure_detection.jpg]]
 _Erkannte Felder (Vierecke) und Figuren inkl. Farben ins Bild geschrieben_
 
-### Versenden und ggf. speichern der Daten
-Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum Erstellen der Trainingsbilder genutzt und von Hand die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
+### Versenden der Daten
+Das erkannte Sachbrett wird via RabbitMQ an den Controller verschickt. 
+
+### Tastenkürzel
+Das aktuelle Bild kann mit der Taste "C" gespeichert werden, die einzelnen Felder werden mit der Taste "F" gespeichert. Dies wurde zum Erstellen der Trainingsbilder genutzt und von Hand die jeweiligen Figuren der Klassen in einen separaten Ordner geschoben. 
+Mit der Taste "D" wird der Debug-Modus gestartet, welcher zusätzliche Fenster der Erkennungsstufen zeigt.
+Die Konfigurations-Datei kann im laufenden Betrieb mit der Taste "R" nachgeladen werden.
 
 ### Probleme bei der Umsetzung 
 Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant. 
