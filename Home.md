@@ -36,7 +36,7 @@ Im Verlauf der Analyse konnten wir folgende Komponenten des Projekts ausmachen.
 * Schachserver
   *  Komponente zur internen Repräsentation des Schachbrettes auf Basis der Bilderkennung
 * Zugvorschlagsserver
-  *  Externen Server der über Xboard Zugevorschläge zum momentanen Spielstand macht
+  *  Externen Server der über Xboard Zugvorschläge zum momentanen Spielstand macht
 * Visualisierung
   *  Veranschaulichung des Momentanen Spielstandes inklusive Zugvorschläge
      *  Konsole
@@ -144,7 +144,7 @@ In der dritten Zeile sieht man die Nachricht, die die GUI-Komponente erhält, ei
 Danach folgt die leserlich aufbereitete Version des Spielbrettes und der Spieler, der als nächstes An der Reihe ist. Der Zugvorschlag `a2a3` bedeutet, dass der Spieler mit der Farbe Weiß überlegen sollte seine Figur auf dem Feld A2 auf das Feld A3 zu setzen. 
 
 ### Ausblicke in die Zukunft
-Auf lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Es wäre empfehlenswert sich auf das UCI-Protokoll festzulegen. UCI ist ein aktuelleres Protokoll im Vergleich zu CECP. Es wird von den Meisten bestehenden Grafischenoberflächen verstanden und ist ebenso für den Menschen leicht zu lesen. Dazu müsste überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von ChessEngines zugreifen.
+Auf lange Sicht wäre es von Interesse die Konsolenausgabe durch eine richtige Grafische Benutzeroberfläche anzustreben. Dabei würde es sich anbieten die eingehende Nachricht in UCI-Mitteilungen oder wahlweise CECP-Mitteilungen umzuwandeln. Es wäre empfehlenswert sich auf das UCI-Protokoll festzulegen. UCI ist ein aktuelleres Protokoll im Vergleich zu CECP. Es wird von den meisten bestehenden Grafischen Oberflächen verstanden und ist ebenso für den Menschen leicht zu lesen. Dazu müsste überprüft werden auf welche Art und Weise die grafischen Oberflächen genau auf die Ausgaben von ChessEngines zugreifen.
 
 
 ## Umsetzung des Moduls ChessARController
@@ -221,7 +221,7 @@ _Protyp in Unity und geladenes reelles Schachbrett_
 Die Komponente ChessAREye wurde ebenfalls wie die anderen Module als eigenständiges Programm umgesetzt, welcher jedoch über den Message Broker RabbitMQ über den Kanal "EyeToController" mit dem Controller kommuniziert und ihm die aktuelle Konfiguration des Schachbretts, kodiert als FEN-String schickt. Dazu nutzt das Modul die Computer Vision Bibliothek OpenCV. Das Modul kann mit Hilfe einer externen Config-Datei `eye.ini` Im Ordner `config\` konfiguriert werden. Hier kann unter anderem das Statische Bild (falls keine Kamera zur Verfügung steht), die Kamera Kalibrierungsmatrix und CameraIndex (bei einer angeschlossenen Kamera 0, bei weiteren dann 1. N, -1 für keine Kamera) konfiguriert werden. Des Weiteren können die Parameter für die weiteren Erkennung feingetunt werden, falls z.B. eine andere Kamera genutzt wird.
 Vor dem Modul werden noch trainierte SVM (Support Vektor Maschinen) benötigt, damit Figuren usw. erkannt werden können. 
 
-Zum Trainieren wurde eine extra Anwendung in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum Trainieren der SVM müssen vorher Features aus den Bilder extrahiert werden, sogenannte Deskriptoren. 
+Zum Trainieren wurde eine extra Anwendung in der Datei `train.cpp` erstellt. In dieser werden alle Bilder aus den jeweiligen Ordner im Ordner `train\ChessBoard\` eingelesen. Zum Trainieren der SVM müssen vorher Features aus den Bildern extrahiert werden, sogenannte Deskriptoren. 
 Die Funktionen für die Deskriptoren und zum Erstellen eines Binär-Bildes sind in die Datei EyeUtils.h ausgelagert, sodass sowohl das Eye-Modul, also auch die Trainings-Anwendung dieselben Funktionen ohne Copy und Paste verwenden können. Verwendet werden hierfür HOG (Histogram of Oriented Gradients)-Deskriptoren ([http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html](http://docs.opencv.org/3.0-beta/modules/cuda/doc/object_detection.html)
 
 ![](http://i.imgur.com/X5aKy16.png)
@@ -237,7 +237,7 @@ Hier wird zunächst das aktuelle Bild der angeschlossenen Kamera eingelesen, sol
 Damit immer ein ähnlicher Bildausschnitt betrachtet wird, wird mit der Funktion `FindChessboard()` die Außenkanten des Schachbretts anhand detektierte Linien gesucht und das Bild auf das Schachbrett zugeschnitten. Dieser Zuschnitt wird dann für die weiteren Funktionen verwendet. 
 
 [[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/board_detection.PNG]]
-_Erkennung des Schachbretts mit den Außenlinien und korrgiertem End-Bild._
+_Erkennung des Schachbretts mit den Außenlinien und korrigiertem End-Bild._
 
 ### Felder Erkennung
 Für diesen Schnitt wird die Funktion `GetChessQuads()` aufgerufen. Im Bild wird nun zunächst das Schachbrett selbst und anschließend dessen Felder erkannt. Dazu werden mit Hilfe der OpenCV-Funktion `Canny()` Kanten und `HoughLines()` Linien in den Kanten detektiert. Zu Erkennung der Felder werden Konturen in den Linien gesucht, was nur Vierecken entsprechen kann.
@@ -249,7 +249,7 @@ _Erkannte Linien des Schachbretts (Bild wie oben beim Prototyp)_
 
 
 ### Figuren Erkennung
-Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Support-Vektor-Maschinenen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration).  Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
+Nun wird jedes Feld einzeln betrachtet und versucht, eine Figur auf dem Feld zu erkennen. Hierfür werden zuvor trainierte Support-Vektor-Maschinen (SVM) genutzt. Bei der Implementierung wurde zunächst nur eine SVM für alle Figuren-Klassen erstellt, dies hat sich doch als ungenau herausgestellt, weswegen nun jede Klasse ihre eigene SVM besitzt (One vs All Konfiguration).  Falls eine Figur erkannt wird, wird für die Figur noch mit einer extra SVM die Farbe erkannt.
 
 Für die Erkennung der jeweiligen Figuren-Farbe wird vom eigentlichen Feld kleiner runder Ausschnitt in der Mitte des Feldes genommen und ein Histogramm dieses Ausschnittes gebildet, welches für das trainieren der Farb-SVM benutzt wird. 
 Sofern eine Figur und Farbe erkannt wurde, wird diese dem `std::vector board` hinzugefügt, welches später in ein `ChessBoard`-Objekt gepackt.
@@ -275,11 +275,11 @@ Leider lief bei der Umsetzung des Moduls ChessAREye nicht alles wie geplant.
 * Damit die Webcam keine Verzerrungen enthalten, sollte diese vorher kalibriert werden. Die Kalibrierung konnte allerdings nicht zufriedenstellend implementiert werden. Weder die eigene Kalibrierung, noch eine aus dem Internet (für die richtige Kamera) heruntergeladene Kalibrierungsdatei konnte vernünftige Bilder produzieren. Die Verwendung von einer externen Kalibrierungsdatei wurde zwar vollständig implementiert, es konnte jedoch für die Erkennung nicht eingesetzt werden. !
 
 [[https://github.com/macio-gmbh/chess_ar/blob/master/wiki/wrong_calibration.png]]
-_Kalibrierung der Kamera mit dem Schachbrett und angewandte KalibrierungsMatrix_
+_Kalibrierung der Kamera mit dem Schachbrett und angewandte Kalibrierungs-Matrix_
 
 * Die Erkennung des eigentlichen Schachbretts funktioniert über die Linien Erkennung leider nur relativ schlecht. Bei einem Standbild ist dieser Fehler nicht merkbar, bei einem Livebild jedoch treten öfters Ausreißer auf. Ein Versuch, nur die äußeren Ecken des Schachbretts zu erkennen, es Perspektivisch zu verzerren sodass das Schachbrett immer im gleichen Ausschnitt zu sehen ist, funktioniert zwar, die Ausreißer müssten jedoch noch besser gefiltert werden. Hier wäre sicherlich ein kleines trainiertes Neuronales Netz oder ein anderes Machine-Learning Verfahren angebracht, welches nur die Ecken des Schachbretts erkennt. Ein solches Verfahren konnte jedoch in der geringen Zeit nicht noch zusätzlich implementiert werden. Die Erkennung der Felder ist momentan auch noch recht kompliziert gestaltet und könnte sicher etwas vereinfacht werden. Wenn man das Transformierte (Homographie) Schachbrett hat, gibt es sicherlich einfachere Methoden, Vierecke zu erkennen. Wir konnten jedoch während der Arbeit aber keine wirklich funktionierende Alternative finden.
 
-* Ursprünglich sollte das Modul sich an diesem [Paper](https://web.stanford.edu/class/ee368/Project_Spring_1415/Reports/Danner_Kafafy.pdf) orientieren. Leider wurde jedoch kein Code bereitgesellt, wodurch von der Implementierung abgewichen wurde. Es sollten aber zumindest die im Paper genannten Deskriptoren (FourierDescriptor) verwendet werden. Es gab jedoch nirgends eine vernünftig funktionierende Bibliothek dazu und eine eigene Implementierung ist leider auch schief gegangen, weswegen zurzeit HOG-Deskriptoren anhand dieses [Tutorials](http://www.learnopencv.com/image-recognition-and-object-detection-part1/). Diese funktionieren jedoch nicht 100%, da der HOG-Deskriptor nicht Rotations- oder Skalierungs-Invarient ist. Des Weiteren werden wahrscheinlich wesentlich mehr Trainings Dateien benötigt, wozu man von Hand viele verschiedene Positionen auf dem Brett nachstellen, aufnehmen und die Figuren von Hand den Klassen zuweisen, was  zusätzliche Zeit und Arbeit kostet. Es wurde auch versucht, Googles Tensorflow zu verwenden, welches ein fertig trainiertes Neuronales Netz liefert, wobei man nur die letzte Stufe neu trainieren und ihm so Klassen beibringen kann. Die Erkennungsrate ist hier sehr hoch, jeder einzelne Durchgang dauert doch selbst auf einem relativ guten Rechner einige Sekunden, was bei 64 Aufrufen für das ganze Schachbrett leider nicht schnell genug ist.
+* Ursprünglich sollte das Modul sich an diesem [Paper](https://web.stanford.edu/class/ee368/Project_Spring_1415/Reports/Danner_Kafafy.pdf) orientieren. Leider wurde jedoch kein Code bereitgesellt, wodurch von der Implementierung abgewichen wurde. Es sollten aber zumindest die im Paper genannten Deskriptoren (FourierDescriptor) verwendet werden. Es gab jedoch nirgends eine vernünftig funktionierende Bibliothek dazu und eine eigene Implementierung ist leider auch schief gegangen, weswegen zurzeit HOG-Deskriptoren anhand dieses [Tutorials](http://www.learnopencv.com/image-recognition-and-object-detection-part1/). Diese funktionieren jedoch nicht 100%, da der HOG-Deskriptor nicht rotations- oder skalierungs-invarient ist. Des Weiteren werden wahrscheinlich wesentlich mehr Trainings Dateien benötigt, wozu man von Hand viele verschiedene Positionen auf dem Brett nachstellen, aufnehmen und die Figuren von Hand den Klassen zuweisen, was  zusätzliche Zeit und Arbeit kostet. Es wurde auch versucht, Googles Tensorflow zu verwenden, welches ein fertig trainiertes Neuronales Netz liefert, wobei man nur die letzte Stufe neu trainieren und ihm so Klassen beibringen kann. Die Erkennungsrate ist hier sehr hoch, jeder einzelne Durchgang dauert doch selbst auf einem relativ guten Rechner einige Sekunden, was bei 64 Aufrufen für das ganze Schachbrett leider nicht schnell genug ist.
 
 * Es finden momentan keine näheren Checks des erkannten Schachbrettes ab. Diese konnte schlicht aus zeitlichen Gründen nicht mehr implementiert werden. Das erkannte Schachbrett wird zurzeit einfach per RabbitMQ weiter versendet. Hier müsste man noch eine Logik einbauen, welche tiefes Wissen in die Funktionsweise von Schach hat, sich die vorherigen Schachkonfigurationen merkt und falsch / nicht erkannte Figuren korrigiert.
 
